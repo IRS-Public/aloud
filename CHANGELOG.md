@@ -5,6 +5,20 @@ All notable changes to `@onequbitaway/aloud`. Versions follow
 minor release may change output. Changes that can alter an existing
 adopter's results are listed under "Behavior changes".
 
+## 0.2.1 (2026-12-03)
+
+### Packaging
+
+- **First release through trusted publishing.** 0.2.1 is published by the
+  `publish` workflow with npm trusted publishing, so it has an npm
+  provenance statement. 0.2.0 was published by hand and has none.
+- **A version already on npm is skipped.** The `publish` workflow checks
+  npm before it publishes. A tag for an existing version, or a re-run,
+  passes without a second publish.
+- **The README tells how to install from npm.** A new "Install" section
+  lists the optional web peers, and the demo runs with
+  `npx -p @onequbitaway/aloud aloud demo`.
+
 ## 0.2.0 (2026-12-03)
 
 aloud becomes a shared Section 508 evidence -> OpenACR engine: its own

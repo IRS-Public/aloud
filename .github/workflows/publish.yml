@@ -30,5 +30,20 @@ jobs:
           node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); if (a<11||(a===11&&(b<5||(b===5&&c<1)))) { console.error(`npm ${process.argv[1]} is older than 11.5.1, which trusted publishing needs`); process.exit(1); }' "$(npm -v)"
       - run: npm ci
       - run: npm test
+      # A tag for a version that is already on npm, or a re-run, passes
+      # without a second publish. npm view exits non-zero when the version
+      # is not found.
+      - name: Check whether this version is already on npm
+        id: published
+        run: |
+          set -euo pipefail
+          spec="$(node -p 'const p = require("./package.json"); p.name + "@" + p.version')"
+          if npm view "$spec" version > /dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "$spec is already on npm. The publish step does not run."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Publish
+        if: steps.published.outputs.exists == 'false'
         run: npm publish --access public
