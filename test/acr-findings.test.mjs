@@ -56,7 +56,7 @@ describe("valid findings", () => {
         commit: "abc123",
         runUrl: "https://github.com/example/repo/actions/runs/1",
         date: "2026-09-30",
-        tools: [{ name: "aloud", version: "0.1.0", url: "https://github.com/IRS-Public/aloud" }],
+        tools: [{ name: "aloud", version: "0.1.0", url: "https://github.com/onequbitaway/aloud" }],
       },
       catalog: "2.5-edition-wcag-2.2-508-en",
       components: ["web", "software"],

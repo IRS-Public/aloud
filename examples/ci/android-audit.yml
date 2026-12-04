@@ -46,7 +46,7 @@ jobs:
           node-version: "24"
 
       - name: Install aloud
-        run: npm install --no-save github:IRS-Public/aloud
+        run: npm install --no-save github:onequbitaway/aloud
 
       # The TalkBack source build, the NDK, and the emulator image need more
       # disk than a stock runner has free.
@@ -102,7 +102,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .aloud-cache
-          key: talkback-companion-${{ env.TALKBACK_COMMIT }}-${{ hashFiles('node_modules/@irs-public/aloud/src/android/talkback-companion/**', 'node_modules/@irs-public/aloud/src/android/get-talkback.sh') }}
+          key: talkback-companion-${{ env.TALKBACK_COMMIT }}-${{ hashFiles('node_modules/@onequbitaway/aloud/src/android/talkback-companion/**', 'node_modules/@onequbitaway/aloud/src/android/get-talkback.sh') }}
 
       # Cache the pin and companion source together; patch changes require a rebuild.
       - name: Build TalkBack from source (cache miss only)
@@ -120,7 +120,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .aloud-cache
-          key: talkback-companion-${{ env.TALKBACK_COMMIT }}-${{ hashFiles('node_modules/@irs-public/aloud/src/android/talkback-companion/**', 'node_modules/@irs-public/aloud/src/android/get-talkback.sh') }}
+          key: talkback-companion-${{ env.TALKBACK_COMMIT }}-${{ hashFiles('node_modules/@onequbitaway/aloud/src/android/talkback-companion/**', 'node_modules/@onequbitaway/aloud/src/android/get-talkback.sh') }}
 
       # --- replace with your app's build ---
       # Produce a debug APK for the emulator ABI. For a React Native app:
@@ -146,7 +146,7 @@ jobs:
       # dead emulator fails in minutes, not at the job timeout.
       - name: Boot emulator (API 34 google_apis x86_64, headless)
         run: |
-          bash node_modules/@irs-public/aloud/src/android/boot-emulator-ci.sh
+          bash node_modules/@onequbitaway/aloud/src/android/boot-emulator-ci.sh
           # Later steps call bare `adb`; platform-tools is not on the
           # runner's default PATH.
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"

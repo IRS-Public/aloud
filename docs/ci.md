@@ -38,7 +38,7 @@ accessibility harness, writes the findings:
 
 ```yaml
 - id: acr
-  uses: IRS-Public/aloud@<full commit sha>
+  uses: onequbitaway/aloud@<full commit sha>
   with:
     findings: requirements-report/findings.json
     out: acr.yaml

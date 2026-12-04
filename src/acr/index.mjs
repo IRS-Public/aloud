@@ -2,10 +2,10 @@
 // writes a findings document (findings.mjs); buildAcr turns it into a
 // draft OpenACR using the status -> level policy (levels.mjs).
 //
-//   import { buildAcr, toYaml, validateFindings } from "@irs-public/aloud";
+//   import { buildAcr, toYaml, validateFindings } from "@onequbitaway/aloud";
 //
-// (also "@irs-public/aloud/acr", or the pre-0.2.0 deep path
-// "@irs-public/aloud/src/acr/index.mjs"; see package.json "exports").
+// (also "@onequbitaway/aloud/acr", or the pre-0.2.0 deep path
+// "@onequbitaway/aloud/src/acr/index.mjs"; see package.json "exports").
 //
 // Library only: importing it reads the findings schema and nothing else.
 

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `@irs-public/aloud`. Versions follow
+All notable changes to `@onequbitaway/aloud`. Versions follow
 [semantic versioning](https://semver.org/); while the version is 0.x, a
 minor release may change output. Changes that can alter an existing
 adopter's results are listed under "Behavior changes".
@@ -107,16 +107,16 @@ build drafts through one findings contract and one level policy.
 
 ### Added
 
-- **Web paint measurements.** `@irs-public/aloud/web/color` calculates
+- **Web paint measurements.** `@onequbitaway/aloud/web/color` calculates
   WCAG relative luminance and contrast ratios and parses resolved CSS
-  colors. `@irs-public/aloud/web/pixels` measures decoded RGBA screenshots:
+  colors. `@onequbitaway/aloud/web/pixels` measures decoded RGBA screenshots:
   the pixels that a state change adds, a focus ring on each of its four
   sides (`focusRingPaint`, `focusRingProblems`) and the thickness of each
   side of a border (`borderThickness`, `borderProblems`). Neither module
   starts a browser or needs an image library. See
   [Paint measurements](docs/web.md#paint-measurements).
 - **VoiceOver runner setup.** `src/web/voiceover-setup.mjs`
-  (`@irs-public/aloud/web/voiceover-setup`, or run with node) runs Guidepup's
+  (`@onequbitaway/aloud/web/voiceover-setup`, or run with node) runs Guidepup's
   setup with a cleanup and a second attempt, then its install. It names a
   machine that cannot run VoiceOver with `VOICEOVER_SETUP_UNAVAILABLE`
   (`setupRefusal`), cleans up even after a failure, and logs Apple event
@@ -237,7 +237,12 @@ build drafts through one findings contract and one level policy.
 ### Packaging
 
 - Version 0.2.0.
-- `exports`: `@irs-public/aloud` (the OpenACR engine, `src/index.mjs`),
+- **New name and home.** The package is `@onequbitaway/aloud` and the
+  project is at github.com/onequbitaway/aloud. The old name
+  `@irs-public/aloud` was not published to npm. Change each import and
+  each `uses:` line to the new name. The findings schema `$id` and the
+  documentation links in drafts change to the new repository.
+- `exports`: `@onequbitaway/aloud` (the OpenACR engine, `src/index.mjs`),
   `/acr`, `/findings.schema.json`, `/rules`, `/web/nvda`,
   `/web/voiceover`, `/web/dependencies`, `/package.json`, and the
   pre-0.2.0 `src/*`, `bin/*`, and `examples/*.json` paths.

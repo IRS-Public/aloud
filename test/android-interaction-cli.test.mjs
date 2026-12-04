@@ -33,7 +33,7 @@ test("interaction CLI validates the full scenario before touching adb", (t) => {
 });
 
 test("interaction example validates through the supported package export", async () => {
-  const { validateInteractionScenario } = await import("@irs-public/aloud/android/interaction");
+  const { validateInteractionScenario } = await import("@onequbitaway/aloud/android/interaction");
   const example = JSON.parse(readFileSync(join(root, "examples/android-radio-interaction.json"), "utf8"));
   assert.equal(validateInteractionScenario(example).id, example.id);
   assert.ok(example.steps.some((step) => step.action === "activate"));
