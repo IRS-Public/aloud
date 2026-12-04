@@ -107,6 +107,14 @@ build drafts through one findings contract and one level policy.
 
 ### Added
 
+- **Web paint measurements.** `@irs-public/aloud/web/color` calculates
+  WCAG relative luminance and contrast ratios and parses resolved CSS
+  colors. `@irs-public/aloud/web/pixels` measures decoded RGBA screenshots:
+  the pixels that a state change adds, a focus ring on each of its four
+  sides (`focusRingPaint`, `focusRingProblems`) and the thickness of each
+  side of a border (`borderThickness`, `borderProblems`). Neither module
+  starts a browser or needs an image library. See
+  [Paint measurements](docs/web.md#paint-measurements).
 - **VoiceOver runner setup.** `src/web/voiceover-setup.mjs`
   (`@irs-public/aloud/web/voiceover-setup`, or run with node) runs Guidepup's
   setup with a cleanup and a second attempt, then its install. It names a

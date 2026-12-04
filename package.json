@@ -29,6 +29,8 @@
     "./web/voiceover": "./src/web/voiceover.mjs",
     "./web/voiceover-setup": "./src/web/voiceover-setup.mjs",
     "./web/dependencies": "./src/web/dependencies.mjs",
+    "./web/color": "./src/web/color.mjs",
+    "./web/pixels": "./src/web/pixels.mjs",
     "./src/*": "./src/*",
     "./bin/*": "./bin/*",
     "./examples/*.json": "./examples/*.json",

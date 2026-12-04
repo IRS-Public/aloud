@@ -26,6 +26,8 @@ const ENTRIES = {
   "@irs-public/aloud/web/voiceover": "../src/web/voiceover.mjs",
   "@irs-public/aloud/web/voiceover-setup": "../src/web/voiceover-setup.mjs",
   "@irs-public/aloud/web/dependencies": "../src/web/dependencies.mjs",
+  "@irs-public/aloud/web/color": "../src/web/color.mjs",
+  "@irs-public/aloud/web/pixels": "../src/web/pixels.mjs",
 };
 
 describe("package exports", () => {

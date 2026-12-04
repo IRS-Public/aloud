@@ -299,6 +299,51 @@ The NVDA driver is at `@irs-public/aloud/web/nvda`. The USWDS accessibility
 harness imports both drivers, the Safari helpers and the dependency pins
 from a pinned aloud checkout; see [the harness integration guide](harness-integration.md).
 
+## Paint measurements
+
+axe-core does not examine the pixels that a browser paints. It cannot
+measure a focus ring, a border or a color that comes from a screenshot.
+Two library modules supply these measurements. They do not start a browser.
+They do not read files.
+
+- `@irs-public/aloud/web/color` calculates the WCAG relative luminance and
+  contrast ratio. It also parses resolved CSS colors and composites a
+  translucent color over its background.
+- `@irs-public/aloud/web/pixels` measures decoded RGBA screenshots. It finds
+  the pixels that a state change adds, a focus ring on each side, and the
+  thickness of each side of a border.
+
+```mermaid
+flowchart LR
+  A[Screenshot before focus] --> D[Decode to RGBA]
+  B[Screenshot after focus] --> D
+  D --> M["focusRingPaint()"]
+  M --> P["focusRingProblems()"]
+  P -->|empty list| OK[Ring painted on 4 sides]
+  P -->|messages| F[Finding with each problem]
+```
+
+The caller decodes each PNG. Use a decoder that gives `{ width, height,
+data }`, for example pngjs or canvas `ImageData`. Each measurement returns
+numbers and pixel positions. Each `*Problems` function compares a
+measurement with the minimums. It returns one message for each problem. An
+empty list shows that the paint is correct.
+
+| Function | Measures | Minimum |
+| --- | --- | --- |
+| `contrast(a, b)` | WCAG contrast ratio of two opaque colors | `TEXT_CONTRAST_MINIMUM` 4.5, `LARGE_TEXT_CONTRAST_MINIMUM` 3, `NON_TEXT_CONTRAST_MINIMUM` 3 |
+| `focusRingPaint(before, after, color)` | New pixels of the ring color, their bounds, and each edge | More than 20 pixels, wider and taller than 15px, more than 8 pixels and an unbroken middle third on each edge |
+| `borderThickness(image, color)` | Thickness of each side, from the middle of the edge inward | The width that the caller gives to `borderProblems` |
+
+Two colors match when each red, green and blue channel is within 2 of the
+other. This tolerance absorbs antialiasing and color rounding between two
+screenshots. Each function accepts a different tolerance as its last
+argument.
+
+These modules give the same results as the USWDS accessibility harness
+checks that they come from. Their unit tests use synthetic images. Each
+test has a broken ring or border that the measurement must report.
+
 ## Evidence and re-aggregation
 
 The run writes `web-run.json`, per-state `*.web.json`, screenshots, a summary,
