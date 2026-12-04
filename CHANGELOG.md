@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `@irs-public/aloud`. Versions follow
+All notable changes to `@onequbitaway/aloud`. Versions follow
 [semantic versioning](https://semver.org/); while the version is 0.x, a
 minor release may change output. Changes that can alter an existing
 adopter's results are listed under "Behavior changes".
@@ -107,8 +107,39 @@ build drafts through one findings contract and one level policy.
 
 ### Added
 
+- **Forced colors.** `@onequbitaway/aloud/web/forced-colors` finds a browser
+  that matches `(forced-colors: active)` but keeps authored colors
+  (`forcedColorsProblems`), requires GrayText on disabled controls
+  (`grayTextReport`) and checks for a dark palette (`darkCanvasProblems`).
+  See [Forced colors](docs/web.md#forced-colors).
+- **Target size on a live page.** `@onequbitaway/aloud/web/target-size`
+  applies WCAG 2.5.8 in the browser: the uncovered 24px square, the
+  spacing exception, covered targets and the inline exception for links
+  in running text (`targetSizeReport`, `inlineTargetReport`). See
+  [Target size on a live page](docs/web.md#target-size-on-a-live-page).
+- **Focus ring in screenshot pixels.** `@onequbitaway/aloud/web/focus-ring`
+  measures the outline focus ring of a focused control on a live page and
+  reports each side that the ring does not paint (`outlineRingPaint`).
+  pngjs 7.0.0 is a new optional web peer for screenshot decoding. See
+  [Focus ring in screenshot pixels](docs/web.md#focus-ring-in-screenshot-pixels).
+- **Text contrast from computed styles.** `@onequbitaway/aloud/web/paint`
+  measures text contrast on a live page from a Playwright `Locator`: the
+  ratio, the WCAG minimum for the text size and weight, the colors, and a
+  problem list (`textContrast`, `inputTextContrast`). It refuses to
+  calculate over a background image, opacity, a filter, a blend mode,
+  hidden visibility or a text shadow, and names each one
+  (`solidColorProblems`). See
+  [Text contrast from computed styles](docs/web.md#text-contrast-from-computed-styles).
+- **Web paint measurements.** `@onequbitaway/aloud/web/color` calculates
+  WCAG relative luminance and contrast ratios and parses resolved CSS
+  colors. `@onequbitaway/aloud/web/pixels` measures decoded RGBA screenshots:
+  the pixels that a state change adds, a focus ring on each of its four
+  sides (`focusRingPaint`, `focusRingProblems`) and the thickness of each
+  side of a border (`borderThickness`, `borderProblems`). Neither module
+  starts a browser or needs an image library. See
+  [Paint measurements](docs/web.md#paint-measurements).
 - **VoiceOver runner setup.** `src/web/voiceover-setup.mjs`
-  (`@irs-public/aloud/web/voiceover-setup`, or run with node) runs Guidepup's
+  (`@onequbitaway/aloud/web/voiceover-setup`, or run with node) runs Guidepup's
   setup with a cleanup and a second attempt, then its install. It names a
   machine that cannot run VoiceOver with `VOICEOVER_SETUP_UNAVAILABLE`
   (`setupRefusal`), cleans up even after a failure, and logs Apple event
@@ -229,7 +260,12 @@ build drafts through one findings contract and one level policy.
 ### Packaging
 
 - Version 0.2.0.
-- `exports`: `@irs-public/aloud` (the OpenACR engine, `src/index.mjs`),
+- **New name and home.** The package is `@onequbitaway/aloud` and the
+  project is at github.com/onequbitaway/aloud. The old name
+  `@irs-public/aloud` was not published to npm. Change each import and
+  each `uses:` line to the new name. The findings schema `$id` and the
+  documentation links in drafts change to the new repository.
+- `exports`: `@onequbitaway/aloud` (the OpenACR engine, `src/index.mjs`),
   `/acr`, `/findings.schema.json`, `/rules`, `/web/nvda`,
   `/web/voiceover`, `/web/dependencies`, `/package.json`, and the
   pre-0.2.0 `src/*`, `bin/*`, and `examples/*.json` paths.

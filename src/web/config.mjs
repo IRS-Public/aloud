@@ -1,7 +1,7 @@
 import { flattenManifest } from "../nav/index.mjs";
 import { validateScreenId } from "../screen-id.mjs";
 
-export const WEB_VERSIONS = { playwright: "1.63.0", "@axe-core/playwright": "4.13.0", "@guidepup/guidepup": "0.34.0" };
+export const WEB_VERSIONS = { playwright: "1.63.0", "@axe-core/playwright": "4.13.0", "@guidepup/guidepup": "0.34.0", pngjs: "7.0.0" };
 export const WEB_DEFAULTS = {
   screenReader: "none", headed: false, timeoutMs: 10000,
   locale: "en-US", viewport: { width: 1280, height: 800 },

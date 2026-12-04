@@ -2,7 +2,7 @@
 // (src/acr/findings.mjs), so aloud's native drafts go through the same
 // builder (src/acr/build.mjs) as any other evidence source.
 //
-//   import { aloudFindings, buildAloudAcr } from "@irs-public/aloud/src/acr/from-aloud.mjs";
+//   import { aloudFindings, buildAloudAcr } from "@onequbitaway/aloud/src/acr/from-aloud.mjs";
 //
 // Inputs are the ones `aloud openacr` reads: the Android and iOS baselines
 // or report summaries (normalizeAudit), and the report-only web summary
@@ -85,7 +85,7 @@ export function aloudMaxNoteLength(findings) {
 }
 
 const DEFAULT_AUTHOR_NAME = "Automated draft — aloud openacr";
-const HOW_IT_WORKS = "https://github.com/IRS-Public/aloud/blob/main/docs/how-it-works.md";
+const HOW_IT_WORKS = "https://github.com/onequbitaway/aloud/blob/main/docs/how-it-works.md";
 
 // ── audit rule → WCAG evidence ──
 // RULES lists the rules that can appear in baseline ruleIds: errors only,

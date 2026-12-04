@@ -4,7 +4,7 @@
 
 **The first 508 audit that actually listens.**
 
-[![ci](https://github.com/IRS-Public/aloud/actions/workflows/ci.yml/badge.svg)](https://github.com/IRS-Public/aloud/actions/workflows/ci.yml)
+[![ci](https://github.com/onequbitaway/aloud/actions/workflows/ci.yml/badge.svg)](https://github.com/onequbitaway/aloud/actions/workflows/ci.yml)
 [![license: CC0-1.0](https://img.shields.io/badge/license-CC0--1.0-blue.svg)](LICENSE)
 [![node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](package.json)
 
@@ -27,7 +27,7 @@ Around the capture:
 
 - **One rule catalog.** Every tree rule's platform, severity, WCAG criteria,
   and a plain statement of what it checks live in `src/rules/catalog.mjs`
-  (`@irs-public/aloud/rules`). The rule engines and the OpenACR draft both
+  (`@onequbitaway/aloud/rules`). The rule engines and the OpenACR draft both
   read it, so they cannot disagree.
 - **WCAG 2.5.8 at its real minimum.** Target size fails under 24dp/24pt,
   with the spacing exception; Android's 48dp and Apple's 44pt guidelines
@@ -44,7 +44,7 @@ Around the capture:
   a manual review) into a draft OpenACR that lists every criterion and
   never shows a silent pass: `aloud acr`, a library, and a
   [GitHub Action](docs/ci.md#draft-an-openacr-with-the-github-action).
-- **Shared screen-reader drivers.** `@irs-public/aloud/web/nvda` and
+- **Shared screen-reader drivers.** `@onequbitaway/aloud/web/nvda` and
   `/web/voiceover` start, command, and stop NVDA and VoiceOver for browser
   tests. The [USWDS accessibility harness](docs/harness-integration.md)
   imports them at a reviewed commit for its own screen-reader suites.
@@ -72,7 +72,7 @@ No emulator, no simulator, no setup. The demo replays a captured audit of a
 bundled sample screen through the real pipeline:
 
 ```bash
-git clone https://github.com/IRS-Public/aloud && cd aloud && npm install
+git clone https://github.com/onequbitaway/aloud && cd aloud && npm install
 npx aloud demo
 ```
 
@@ -102,11 +102,11 @@ draft OpenACR. Write a findings document (see
 [`examples/findings.example.json`](examples/findings.example.json)), then:
 
 ```bash
-npx aloud acr --findings node_modules/@irs-public/aloud/examples/findings.example.json --out acr-draft.yaml
+npx aloud acr --findings node_modules/@onequbitaway/aloud/examples/findings.example.json --out acr-draft.yaml
 ```
 
 The package ships the example, so that command works in any project that
-has `@irs-public/aloud` installed. From a checkout of this repository, run
+has `@onequbitaway/aloud` installed. From a checkout of this repository, run
 `node bin/aloud.mjs acr --findings examples/findings.example.json --out acr-draft.yaml`
 instead. For your own evidence, pass your findings file.
 
@@ -119,7 +119,7 @@ fields fail the command with every problem listed, and nothing is
 written. In code:
 
 ```js
-import { buildAcr, toYaml } from "@irs-public/aloud";
+import { buildAcr, toYaml } from "@onequbitaway/aloud";
 // The report date comes from findings.provenance.date or options.date; the
 // library throws without one (the CLI falls back to today).
 const yaml = toYaml(buildAcr(findings, { date: "2026-09-30" }));
@@ -287,8 +287,8 @@ level, and every note says so. It is built by the same engine as
 [docs/openacr.md](docs/openacr.md#aloud-openacr-alouds-own-audits).
 
 In code, the same engine is the package's main entry:
-`import { buildAcr, toYaml } from "@irs-public/aloud"`. The package also
-exports `@irs-public/aloud/rules` (the rule catalog) and the web drivers
+`import { buildAcr, toYaml } from "@onequbitaway/aloud"`. The package also
+exports `@onequbitaway/aloud/rules` (the rule catalog) and the web drivers
 (`/web/nvda`, `/web/voiceover`, `/web/dependencies`); deep `src/`, `bin/`,
 and `examples/` paths keep working. See [docs/openacr.md](docs/openacr.md#package-entry-points).
 
@@ -318,7 +318,7 @@ the `aloud acr` action in this repository, pinned to a commit:
 
 ```yaml
 - id: acr
-  uses: IRS-Public/aloud@<full commit sha>
+  uses: onequbitaway/aloud@<full commit sha>
   with:
     findings: findings.json   # required
     out: acr.yaml             # default
@@ -441,7 +441,7 @@ Roadmap, in implementation order:
    target identity, and explicit partial coverage. A verified completion
    signal, complete utterance text, and broader released-runtime validation
    remain required before it becomes the default. Today's baselines store tree
-   errors, so no transcript migration is needed. [Tracking #23](https://github.com/IRS-Public/aloud/issues/23).
+   errors, so no transcript migration is needed.
 3. **TalkBack focus stepping.** Opt-in `--talkback focus` drives the pinned
    TalkBack gesture pipeline and captures focus and speech requests, including
    scrolling and duplicate labels. Native backward/forward boundaries are

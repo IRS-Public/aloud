@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/IRS-Public/aloud/blob/main/src/acr/findings.schema.json",
+  "$id": "https://github.com/onequbitaway/aloud/blob/main/src/acr/findings.schema.json",
   "title": "aloud findings",
   "description": "Section 508 evidence, one finding per criterion and component, that src/acr/build.mjs turns into a draft OpenACR. This schema checks the shape; src/acr/findings.mjs also checks every criterion and component against the chosen OpenACR catalog.",
   "type": "object",

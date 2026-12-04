@@ -1,6 +1,6 @@
 # Android native checks
 
-Evidence contract for roadmap [#26](https://github.com/IRS-Public/aloud/issues/26).
+Evidence contract for roadmap item 5, [Accessibility Test Framework and richer Android nodes](roadmap.md#5-accessibility-test-framework-and-richer-android-nodes).
 
 ## Run
 

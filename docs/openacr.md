@@ -28,12 +28,12 @@ at the end says what a person must do before publishing it.
 ## Build a draft from findings
 
 ```bash
-npx aloud acr --findings node_modules/@irs-public/aloud/examples/findings.example.json --out acr-draft.yaml
+npx aloud acr --findings node_modules/@onequbitaway/aloud/examples/findings.example.json --out acr-draft.yaml
 ```
 
 That builds a draft from the [example findings](../examples/findings.example.json),
 shown in full [below](#a-full-example). The package ships the example, so
-the path above works in any project that installed `@irs-public/aloud`;
+the path above works in any project that installed `@onequbitaway/aloud`;
 from a checkout of this repository, use `examples/findings.example.json`. The flags:
 
 ```bash
@@ -62,7 +62,7 @@ As a library:
 
 ```js
 import { readFileSync, writeFileSync } from "node:fs";
-import { buildAcr, toYaml } from "@irs-public/aloud";
+import { buildAcr, toYaml } from "@onequbitaway/aloud";
 
 const findings = JSON.parse(readFileSync("findings.json", "utf8"));
 const acr = buildAcr(findings, { date: "2026-09-30" });
@@ -90,7 +90,7 @@ the counts `--step-summary` writes.
 ## The findings contract
 
 The contract is the JSON Schema `src/acr/findings.schema.json` (also
-exported as `@irs-public/aloud/findings.schema.json`). A document
+exported as `@onequbitaway/aloud/findings.schema.json`). A document
 describes one product: what it is, where the evidence came from, which
 catalog components it has, and one finding per criterion and component.
 
@@ -539,14 +539,14 @@ The package's `exports` map names these entries:
 
 | Import | Module |
 |---|---|
-| `@irs-public/aloud` | The OpenACR engine (`src/index.mjs`, re-exporting `src/acr/index.mjs`) |
-| `@irs-public/aloud/acr` | The same engine, by name |
-| `@irs-public/aloud/findings.schema.json` | The findings JSON Schema |
-| `@irs-public/aloud/rules` | The tree rule catalog (`src/rules/catalog.mjs`) |
-| `@irs-public/aloud/web/nvda` | The experimental NVDA driver |
-| `@irs-public/aloud/web/voiceover` | The experimental Safari + VoiceOver driver |
-| `@irs-public/aloud/web/dependencies` | Pinned web peer loading |
-| `@irs-public/aloud/src/...`, `/bin/...`, `/examples/*.json` | Any shipped file, as before 0.2.0 |
+| `@onequbitaway/aloud` | The OpenACR engine (`src/index.mjs`, re-exporting `src/acr/index.mjs`) |
+| `@onequbitaway/aloud/acr` | The same engine, by name |
+| `@onequbitaway/aloud/findings.schema.json` | The findings JSON Schema |
+| `@onequbitaway/aloud/rules` | The tree rule catalog (`src/rules/catalog.mjs`) |
+| `@onequbitaway/aloud/web/nvda` | The experimental NVDA driver |
+| `@onequbitaway/aloud/web/voiceover` | The experimental Safari + VoiceOver driver |
+| `@onequbitaway/aloud/web/dependencies` | Pinned web peer loading |
+| `@onequbitaway/aloud/src/...`, `/bin/...`, `/examples/*.json` | Any shipped file, as before 0.2.0 |
 
 The engine exports `buildAcr`, `validateAcr`, `toYaml`, `capNote`,
 `validateFindings`, `FindingsError`, `FINDINGS_SCHEMA`, `DEFAULT_POLICY`,
