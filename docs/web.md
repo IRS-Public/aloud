@@ -406,6 +406,35 @@ The control's opacity applies to the ring too, so the expected color
 includes it. Screenshots are decoded with the pinned pngjs peer. Install
 it with `npm install --save-dev pngjs@7.0.0`, or give a `decode` function.
 
+### Target size on a live page
+
+`@onequbitaway/aloud/web/target-size` applies WCAG 2.5.8 Target Size
+(Minimum) on a live page. The mobile engines apply the same 24px minimum.
+
+```mermaid
+flowchart TB
+  T[Target] --> C{Covered at its center?}
+  C -->|yes| F1[Problem]
+  C -->|no| S{Holds an uncovered 24x24 square?}
+  S -->|yes| P[Pass]
+  S -->|no| B{Box partly covered?}
+  B -->|yes| F2[Problem: the box is not the target]
+  B -->|no| R{24px circle meets a neighbor box or an undersized neighbor circle?}
+  R -->|no| P
+  R -->|yes| F3[Problem]
+```
+
+- `targetSizeReport(targets, { others, spacing })` hit-tests each
+  visible, enabled target in the browser. It returns the measurements and
+  one message for each problem, with the measured box. Disabled controls
+  are not targets. With `spacing: false`, only the 24px square counts.
+- `inlineTargetReport(targets)` applies the inline exception to links in
+  running text. A link passes when it is laid out inline among other
+  words, no line is taller than the text around it, and the pointer
+  reaches the center of each line.
+- `targetSizeProblems` and `inlineTargetProblems` are the pure rules. They
+  take one measurement and return its problems.
+
 ## Evidence and re-aggregation
 
 The run writes `web-run.json`, per-state `*.web.json`, screenshots, a summary,

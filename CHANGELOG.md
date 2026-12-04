@@ -107,6 +107,11 @@ build drafts through one findings contract and one level policy.
 
 ### Added
 
+- **Target size on a live page.** `@onequbitaway/aloud/web/target-size`
+  applies WCAG 2.5.8 in the browser: the uncovered 24px square, the
+  spacing exception, covered targets and the inline exception for links
+  in running text (`targetSizeReport`, `inlineTargetReport`). See
+  [Target size on a live page](docs/web.md#target-size-on-a-live-page).
 - **Focus ring in screenshot pixels.** `@onequbitaway/aloud/web/focus-ring`
   measures the outline focus ring of a focused control on a live page and
   reports each side that the ring does not paint (`outlineRingPaint`).

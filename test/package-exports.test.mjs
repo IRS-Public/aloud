@@ -30,6 +30,7 @@ const ENTRIES = {
   "@onequbitaway/aloud/web/pixels": "../src/web/pixels.mjs",
   "@onequbitaway/aloud/web/paint": "../src/web/paint.mjs",
   "@onequbitaway/aloud/web/focus-ring": "../src/web/focus-ring.mjs",
+  "@onequbitaway/aloud/web/target-size": "../src/web/target-size.mjs",
 };
 
 describe("package exports", () => {
