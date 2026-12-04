@@ -5,7 +5,7 @@ All notable changes to `@onequbitaway/aloud`. Versions follow
 minor release may change output. Changes that can alter an existing
 adopter's results are listed under "Behavior changes".
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-03)
 
 aloud becomes a shared Section 508 evidence -> OpenACR engine: its own
 native audits and other tools (such as the USWDS accessibility harness)
