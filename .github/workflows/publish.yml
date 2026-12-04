@@ -1,0 +1,39 @@
+name: publish
+
+# Publishes @onequbitaway/aloud to npm when a version tag (v0.2.0) is
+# pushed. npm trusted publishing (OIDC) authenticates the publish and adds
+# provenance, so no token is stored. Before trusted publishing is set up on
+# npmjs.com, the NPM_TOKEN secret (a granular token with publish rights on
+# @onequbitaway only) authenticates the first publish. Delete that secret
+# after trusted publishing works. See CONTRIBUTING.md, "Releases".
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Check the tag, the version and npm
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match package.json version $version"; exit 1; }
+          grep -q "^## $version " CHANGELOG.md || { echo "CHANGELOG.md has no entry for $version"; exit 1; }
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); if (a<11||(a===11&&(b<5||(b===5&&c<1)))) { console.error(`npm ${process.argv[1]} is older than 11.5.1, which trusted publishing needs`); process.exit(1); }' "$(npm -v)"
+      - run: npm ci
+      - run: npm test
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --provenance

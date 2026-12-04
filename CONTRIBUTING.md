@@ -27,3 +27,40 @@ npm test
 ## Legal
 
 This project is in the public domain under [CC0 1.0](LICENSE). By contributing, you agree that your contributions are dedicated to the public domain under the same terms.
+
+## Releases
+
+The `publish` workflow (`.github/workflows/publish.yml`) publishes
+`@onequbitaway/aloud` to npm when a version tag is pushed. Each published
+version has a provenance statement. The statement links the version to the
+commit and the workflow run that built it.
+
+```mermaid
+flowchart LR
+  V[Set the version in package.json] --> C[Add the CHANGELOG.md entry]
+  C --> M[Merge to main]
+  M --> T[Push the tag vX.Y.Z]
+  T --> W[publish workflow: npm ci, npm test]
+  W --> P[npm publish with provenance]
+```
+
+To make a release:
+
+1. Set `version` in `package.json`.
+2. Add a `## X.Y.Z (YYYY-MM-DD)` entry to `CHANGELOG.md`.
+3. Merge the change to `main`.
+4. Push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The workflow stops if the tag does not match the version, if the changelog
+has no entry for the version, or if a test fails.
+
+Authentication uses npm trusted publishing. It needs no stored token. Set
+it up once on npmjs.com: open the package settings, then "Trusted
+Publisher", then GitHub Actions. Enter the user `onequbitaway`, the
+repository `aloud` and the workflow `publish.yml`. The first release after
+this setup must occur within 2 days, or the setup expires.
+
+Trusted publishing can be set up only after the package exists. For the
+first release, add a granular npm token with publish rights on
+`@onequbitaway` packages only as the `NPM_TOKEN` repository secret. After
+trusted publishing works, delete that secret.
