@@ -107,6 +107,14 @@ build drafts through one findings contract and one level policy.
 
 ### Added
 
+- **Text contrast from computed styles.** `@onequbitaway/aloud/web/paint`
+  measures text contrast on a live page from a Playwright `Locator`: the
+  ratio, the WCAG minimum for the text size and weight, the colors, and a
+  problem list (`textContrast`, `inputTextContrast`). It refuses to
+  calculate over a background image, opacity, a filter, a blend mode,
+  hidden visibility or a text shadow, and names each one
+  (`solidColorProblems`). See
+  [Text contrast from computed styles](docs/web.md#text-contrast-from-computed-styles).
 - **Web paint measurements.** `@onequbitaway/aloud/web/color` calculates
   WCAG relative luminance and contrast ratios and parses resolved CSS
   colors. `@onequbitaway/aloud/web/pixels` measures decoded RGBA screenshots:

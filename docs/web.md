@@ -344,6 +344,37 @@ These modules give the same results as the USWDS accessibility harness
 checks that they come from. Their unit tests use synthetic images. Each
 test has a broken ring or border that the measurement must report.
 
+### Text contrast from computed styles
+
+`@onequbitaway/aloud/web/paint` measures text contrast on a live page. Each
+function takes a Playwright `Locator` for one element. aloud does not load
+Playwright for this module; the caller gives the `Locator`.
+
+```mermaid
+flowchart LR
+  L[Locator] --> S["paintStyles(): computed styles of the element and its ancestors"]
+  S --> Q{"solidColorProblems() empty?"}
+  Q -->|no| N[Problems: the colors are not valid]
+  Q -->|yes| C["solidColors(): composite each background from a white canvas"]
+  C --> R["contrast() against the minimum"]
+  R --> P[Ratio, minimum, colors and problems]
+```
+
+- `textContrast(locator)` returns the ratio, the minimum, the colors and a
+  problem list. The minimum is 3:1 for large text (24px, or 18.67px and
+  bold) and 4.5:1 for other text. Give `minimum` to use a different value.
+- `inputTextContrast(locator, { placeholder })` measures the entered value
+  or the placeholder of a field. The placeholder opacity multiplies its
+  color.
+- The calculation is correct only when each ancestor paints a solid,
+  opaque background. `solidColorProblems` names each style that breaks
+  this rule. Examples are a background image, opacity, a filter, a blend
+  mode, hidden visibility and a text shadow. When the list is not empty,
+  `textContrast` returns these problems and no ratio.
+
+`test/web-paint-smoke.mjs` runs these functions in Chromium on a page with
+known colors. `npm run test:web` includes it.
+
 ## Evidence and re-aggregation
 
 The run writes `web-run.json`, per-state `*.web.json`, screenshots, a summary,
