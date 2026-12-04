@@ -1,11 +1,8 @@
 name: publish
 
-# Publishes @onequbitaway/aloud to npm when a version tag (v0.2.0) is
+# Publishes @onequbitaway/aloud to npm when a version tag (v0.2.1) is
 # pushed. npm trusted publishing (OIDC) authenticates the publish and adds
-# provenance, so no token is stored. Before trusted publishing is set up on
-# npmjs.com, the NPM_TOKEN secret (a granular token with publish rights on
-# @onequbitaway only) authenticates the first publish. Delete that secret
-# after trusted publishing works. See CONTRIBUTING.md, "Releases".
+# provenance. No token is stored. See CONTRIBUTING.md, "Releases".
 on:
   push:
     tags: ["v*"]
@@ -34,6 +31,4 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --provenance
+        run: npm publish --access public
