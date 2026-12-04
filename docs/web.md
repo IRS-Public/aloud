@@ -375,6 +375,37 @@ flowchart LR
 `test/web-paint-smoke.mjs` runs these functions in Chromium on a page with
 known colors. `npm run test:web` includes it.
 
+### Focus ring in screenshot pixels
+
+`@onequbitaway/aloud/web/focus-ring` measures the focus ring of a focused
+control on a live page. The ring must be a CSS outline. A ring drawn with
+box-shadow, a border or a pseudo-element is not an outline, and the
+measurement reports it as missing.
+
+```mermaid
+flowchart LR
+  F[Focused Locator] --> O["outlineState(): color, width, offset, opacity, box"]
+  O --> C["outlineClip(): box + outline + 6px of surface"]
+  C --> S[One screenshot, decoded with pngjs]
+  S --> E[Expected ring color over the surface]
+  E --> X["outlineSides(): samples on each side"]
+  X --> P[Problems]
+```
+
+`outlineRingPaint(page, locator)` returns the outline state, the expected
+ring color, the samples on each side and a problem list. It reports a
+problem when:
+
+- DOM focus is not on the control.
+- The outline style is `none` or its width is 0.
+- The ring color differs from the surface by 10 or less in each channel.
+- A side shows the ring at fewer than 3 sample points. Samples are 2px
+  apart and start 8px from each corner.
+
+The control's opacity applies to the ring too, so the expected color
+includes it. Screenshots are decoded with the pinned pngjs peer. Install
+it with `npm install --save-dev pngjs@7.0.0`, or give a `decode` function.
+
 ## Evidence and re-aggregation
 
 The run writes `web-run.json`, per-state `*.web.json`, screenshots, a summary,

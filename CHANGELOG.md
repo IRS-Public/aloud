@@ -107,6 +107,11 @@ build drafts through one findings contract and one level policy.
 
 ### Added
 
+- **Focus ring in screenshot pixels.** `@onequbitaway/aloud/web/focus-ring`
+  measures the outline focus ring of a focused control on a live page and
+  reports each side that the ring does not paint (`outlineRingPaint`).
+  pngjs 7.0.0 is a new optional web peer for screenshot decoding. See
+  [Focus ring in screenshot pixels](docs/web.md#focus-ring-in-screenshot-pixels).
 - **Text contrast from computed styles.** `@onequbitaway/aloud/web/paint`
   measures text contrast on a live page from a Playwright `Locator`: the
   ratio, the WCAG minimum for the text size and weight, the colors, and a

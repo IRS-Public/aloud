@@ -32,6 +32,7 @@
     "./web/color": "./src/web/color.mjs",
     "./web/pixels": "./src/web/pixels.mjs",
     "./web/paint": "./src/web/paint.mjs",
+    "./web/focus-ring": "./src/web/focus-ring.mjs",
     "./src/*": "./src/*",
     "./bin/*": "./bin/*",
     "./examples/*.json": "./examples/*.json",
@@ -50,7 +51,7 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "test:web": "node --test test/web-smoke.mjs test/web-paint-smoke.mjs",
+    "test:web": "node --test test/web-smoke.mjs test/web-paint-smoke.mjs test/web-focus-ring-smoke.mjs",
     "test:web:nvda": "node test/web-nvda-smoke.mjs",
     "test:web:voiceover": "node test/web-voiceover-smoke.mjs",
     "test:web:external": "node test/real-app/web.mjs",
@@ -63,16 +64,27 @@
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
     "@guidepup/guidepup": "0.34.0",
-    "playwright": "1.63.0"
+    "playwright": "1.63.0",
+    "pngjs": "7.0.0"
   },
   "peerDependencies": {
     "@axe-core/playwright": "4.13.0",
     "@guidepup/guidepup": "0.34.0",
-    "playwright": "1.63.0"
+    "playwright": "1.63.0",
+    "pngjs": "7.0.0"
   },
   "peerDependenciesMeta": {
-    "@axe-core/playwright": { "optional": true },
-    "@guidepup/guidepup": { "optional": true },
-    "playwright": { "optional": true }
+    "@axe-core/playwright": {
+      "optional": true
+    },
+    "@guidepup/guidepup": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    },
+    "pngjs": {
+      "optional": true
+    }
   }
 }

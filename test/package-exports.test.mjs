@@ -29,6 +29,7 @@ const ENTRIES = {
   "@onequbitaway/aloud/web/color": "../src/web/color.mjs",
   "@onequbitaway/aloud/web/pixels": "../src/web/pixels.mjs",
   "@onequbitaway/aloud/web/paint": "../src/web/paint.mjs",
+  "@onequbitaway/aloud/web/focus-ring": "../src/web/focus-ring.mjs",
 };
 
 describe("package exports", () => {
