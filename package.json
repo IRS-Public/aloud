@@ -34,6 +34,7 @@
     "./web/paint": "./src/web/paint.mjs",
     "./web/focus-ring": "./src/web/focus-ring.mjs",
     "./web/target-size": "./src/web/target-size.mjs",
+    "./web/forced-colors": "./src/web/forced-colors.mjs",
     "./src/*": "./src/*",
     "./bin/*": "./bin/*",
     "./examples/*.json": "./examples/*.json",
@@ -52,7 +53,7 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "test:web": "node --test test/web-smoke.mjs test/web-paint-smoke.mjs test/web-focus-ring-smoke.mjs test/web-target-size-smoke.mjs",
+    "test:web": "node --test test/web-smoke.mjs test/web-paint-smoke.mjs test/web-focus-ring-smoke.mjs test/web-target-size-smoke.mjs test/web-forced-colors-smoke.mjs",
     "test:web:nvda": "node test/web-nvda-smoke.mjs",
     "test:web:voiceover": "node test/web-voiceover-smoke.mjs",
     "test:web:external": "node test/real-app/web.mjs",

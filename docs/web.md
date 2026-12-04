@@ -435,6 +435,35 @@ flowchart TB
 - `targetSizeProblems` and `inlineTargetProblems` are the pure rules. They
   take one measurement and return its problems.
 
+### Forced colors
+
+`@onequbitaway/aloud/web/forced-colors` makes forced-colors checks valid.
+Emulate forced colors with Playwright:
+`page.emulateMedia({ forcedColors: "active" })`.
+
+```mermaid
+flowchart LR
+  E[emulateMedia forcedColors active] --> P["forcedColorsProbe()"]
+  P --> Q{"forcedColorsProblems() empty?"}
+  Q -->|no| N[Do not trust the check: colors are not forced]
+  Q -->|yes| C[Run the forced-colors checks]
+  C --> G["grayTextReport(): disabled controls use GrayText"]
+  C --> D["darkCanvasProblems(): dark palette"]
+```
+
+- `forcedColorsProblems(await forcedColorsProbe(page))` finds a browser
+  that matches `(forced-colors: active)` but keeps authored colors.
+  Playwright WebKit does this. Chromium and Firefox replace authored
+  colors with Canvas and CanvasText.
+- `grayTextReport(page, { selector })` requires the GrayText system color
+  on the text and border of native disabled and `aria-disabled="true"`
+  matches. Enabled matches must not use GrayText. Each part of a selector
+  list is matched as a whole.
+- `darkCanvasProblems(page)` requires Canvas to resolve to black. Chromium
+  gives a dark palette when the page also prefers a dark color scheme.
+  Firefox keeps its light palette.
+- `systemColor(page, keyword)` resolves a CSS system color keyword.
+
 ## Evidence and re-aggregation
 
 The run writes `web-run.json`, per-state `*.web.json`, screenshots, a summary,

@@ -31,6 +31,7 @@ const ENTRIES = {
   "@onequbitaway/aloud/web/paint": "../src/web/paint.mjs",
   "@onequbitaway/aloud/web/focus-ring": "../src/web/focus-ring.mjs",
   "@onequbitaway/aloud/web/target-size": "../src/web/target-size.mjs",
+  "@onequbitaway/aloud/web/forced-colors": "../src/web/forced-colors.mjs",
 };
 
 describe("package exports", () => {

@@ -107,6 +107,11 @@ build drafts through one findings contract and one level policy.
 
 ### Added
 
+- **Forced colors.** `@onequbitaway/aloud/web/forced-colors` finds a browser
+  that matches `(forced-colors: active)` but keeps authored colors
+  (`forcedColorsProblems`), requires GrayText on disabled controls
+  (`grayTextReport`) and checks for a dark palette (`darkCanvasProblems`).
+  See [Forced colors](docs/web.md#forced-colors).
 - **Target size on a live page.** `@onequbitaway/aloud/web/target-size`
   applies WCAG 2.5.8 in the browser: the uncovered 24px square, the
   spacing exception, covered targets and the inline exception for links
