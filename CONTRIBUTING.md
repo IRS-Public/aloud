@@ -54,13 +54,17 @@ To make a release:
 The workflow stops if the tag does not match the version, if the changelog
 has no entry for the version, or if a test fails.
 
-Authentication uses npm trusted publishing. It needs no stored token. Set
-it up once on npmjs.com: open the package settings, then "Trusted
-Publisher", then GitHub Actions. Enter the user `onequbitaway`, the
-repository `aloud` and the workflow `publish.yml`. The first release after
-this setup must occur within 2 days, or the setup expires.
+Authentication uses npm trusted publishing. No token is stored, and npm
+adds the provenance statement automatically.
 
-Trusted publishing can be set up only after the package exists. For the
-first release, add a granular npm token with publish rights on
-`@onequbitaway` packages only as the `NPM_TOKEN` repository secret. After
-trusted publishing works, delete that secret.
+Trusted publishing can be set up only after the package exists on npm.
+The first version (0.2.0) was published by hand with two-factor
+authentication. Then trusted publishing was set up with one command:
+
+```
+npm trust github @onequbitaway/aloud --repo onequbitaway/aloud --file publish.yml --allow-publish
+```
+
+The first release after this setup must occur within 2 days, or the setup
+expires. The package settings require two-factor authentication and
+disallow tokens.

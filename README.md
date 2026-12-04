@@ -4,6 +4,7 @@
 
 **The first 508 audit that actually listens.**
 
+[![npm](https://img.shields.io/npm/v/@onequbitaway/aloud.svg)](https://www.npmjs.com/package/@onequbitaway/aloud)
 [![ci](https://github.com/onequbitaway/aloud/actions/workflows/ci.yml/badge.svg)](https://github.com/onequbitaway/aloud/actions/workflows/ci.yml)
 [![license: CC0-1.0](https://img.shields.io/badge/license-CC0--1.0-blue.svg)](LICENSE)
 [![node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](package.json)
@@ -47,10 +48,15 @@ Around the capture:
 - **Shared screen-reader drivers.** `@onequbitaway/aloud/web/nvda` and
   `/web/voiceover` start, command, and stop NVDA and VoiceOver for browser
   tests. The [USWDS accessibility harness](docs/harness-integration.md)
-  imports them at a reviewed commit for its own screen-reader suites.
+  uses them for its own screen-reader suites.
+- **Web paint checks that axe-core cannot do.** Text contrast with the
+  ratio and colors, a focus ring on each of its four sides in screenshot
+  pixels, WCAG 2.5.8 target size, and valid forced-colors checks, as
+  library modules under `@onequbitaway/aloud/web/`. See
+  [Paint measurements](docs/web.md#paint-measurements).
 
-Both mobile audit legs have passed real CI runs on the IRS mobile app project
-it was built for. Browser validation covers Chromium fixtures and the public
+Both mobile audit legs have passed real CI runs on the federal mobile app
+project it was built for. Browser validation covers Chromium fixtures and the public
 TodoMVC React app, including repeated NVDA runs on Windows, and the Safari +
 VoiceOver fixtures on GitHub-hosted macOS runners.
 
@@ -66,15 +72,40 @@ into a report.
 One more reason the name fits: "audit" comes from the Latin *audire*, to
 hear. The first audits were hearings. This one is too.
 
+## Install
+
+aloud is on npm as
+[`@onequbitaway/aloud`](https://www.npmjs.com/package/@onequbitaway/aloud).
+It needs Node.js 22 or later.
+
+```bash
+npm install --save-dev @onequbitaway/aloud
+```
+
+The mobile audits and the OpenACR engine need nothing more. The web checks
+use optional peers at pinned versions. Install only the peers that you use:
+
+| Use | Install |
+| --- | --- |
+| `aloud web` and the page checks | `playwright@1.63.0 @axe-core/playwright@4.13.0` |
+| Focus ring in screenshot pixels | `pngjs@7.0.0` |
+| NVDA or VoiceOver capture | `@guidepup/guidepup@0.34.0` |
+
+Each release from 0.2.1 has an npm provenance statement. The statement
+links the published version to the commit and the workflow run that built
+it. See [Releases](CONTRIBUTING.md#releases).
+
 ## Try it in 60 seconds
 
 No emulator, no simulator, no setup. The demo replays a captured audit of a
 bundled sample screen through the real pipeline:
 
 ```bash
-git clone https://github.com/onequbitaway/aloud && cd aloud && npm install
-npx aloud demo
+npx -p @onequbitaway/aloud aloud demo
 ```
+
+From a checkout of this repository, run `npm install` and then
+`npx aloud demo`.
 
 Here is the demo screen's captured TalkBack transcript:
 
@@ -227,7 +258,7 @@ needs no emulator, simulator, or screen reader. Browser dependencies are
 optional for mobile-only installs.
 
 ```bash
-npm install --save-dev playwright@1.63.0 @axe-core/playwright@4.13.0
+npm install --save-dev @onequbitaway/aloud playwright@1.63.0 @axe-core/playwright@4.13.0
 npx playwright install chromium
 npx aloud web --url http://127.0.0.1:3000
 open aloud-report/web/index.html
@@ -376,7 +407,7 @@ Full pipeline, rule tables, and known limits:
 
 ## Bugs it has actually found
 
-aloud's transcripts were read against a real IRS-app feature branch after
+aloud's transcripts were read against a real federal app feature branch after
 the tree checks had passed every screen. Three findings surfaced. Chasing
 each to root cause improved the tool more than the app, which is the
 honest shape of dogfooding:
@@ -416,8 +447,11 @@ Working today, proven in CI:
   command capture validated on Windows and the external TodoMVC React app.
 - Mobile ratchet gate, HTML evidence pages, and draft OpenACR emitter.
 
-New in 0.2.0 (unreleased; see the [changelog](CHANGELOG.md)):
+New in 0.2.0 (see the [changelog](CHANGELOG.md)):
 
+- Web paint checks as library modules: color math, text contrast, focus
+  ring paint, target size and forced colors
+  ([paint measurements](docs/web.md#paint-measurements)).
 - The shared findings -> OpenACR engine (`aloud acr`, the library, and the
   GitHub Action), with a conservative level policy, a
   `standard-interpretation` status (4.1.1 Parsing on HTML), and a
