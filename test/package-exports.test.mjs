@@ -26,6 +26,12 @@ const ENTRIES = {
   "@irs-public/aloud/web/voiceover": "../src/web/voiceover.mjs",
   "@irs-public/aloud/web/voiceover-setup": "../src/web/voiceover-setup.mjs",
   "@irs-public/aloud/web/dependencies": "../src/web/dependencies.mjs",
+  "@irs-public/aloud/web/color": "../src/web/color.mjs",
+  "@irs-public/aloud/web/pixels": "../src/web/pixels.mjs",
+  "@irs-public/aloud/web/paint": "../src/web/paint.mjs",
+  "@irs-public/aloud/web/focus-ring": "../src/web/focus-ring.mjs",
+  "@irs-public/aloud/web/target-size": "../src/web/target-size.mjs",
+  "@irs-public/aloud/web/forced-colors": "../src/web/forced-colors.mjs",
 };
 
 describe("package exports", () => {

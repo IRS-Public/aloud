@@ -299,6 +299,171 @@ The NVDA driver is at `@irs-public/aloud/web/nvda`. The USWDS accessibility
 harness imports both drivers, the Safari helpers and the dependency pins
 from a pinned aloud checkout; see [the harness integration guide](harness-integration.md).
 
+## Paint measurements
+
+axe-core does not examine the pixels that a browser paints. It cannot
+measure a focus ring, a border or a color that comes from a screenshot.
+Two library modules supply these measurements. They do not start a browser.
+They do not read files.
+
+- `@irs-public/aloud/web/color` calculates the WCAG relative luminance and
+  contrast ratio. It also parses resolved CSS colors and composites a
+  translucent color over its background.
+- `@irs-public/aloud/web/pixels` measures decoded RGBA screenshots. It finds
+  the pixels that a state change adds, a focus ring on each side, and the
+  thickness of each side of a border.
+
+```mermaid
+flowchart LR
+  A[Screenshot before focus] --> D[Decode to RGBA]
+  B[Screenshot after focus] --> D
+  D --> M["focusRingPaint()"]
+  M --> P["focusRingProblems()"]
+  P -->|empty list| OK[Ring painted on 4 sides]
+  P -->|messages| F[Finding with each problem]
+```
+
+The caller decodes each PNG. Use a decoder that gives `{ width, height,
+data }`, for example pngjs or canvas `ImageData`. Each measurement returns
+numbers and pixel positions. Each `*Problems` function compares a
+measurement with the minimums. It returns one message for each problem. An
+empty list shows that the paint is correct.
+
+| Function | Measures | Minimum |
+| --- | --- | --- |
+| `contrast(a, b)` | WCAG contrast ratio of two opaque colors | `TEXT_CONTRAST_MINIMUM` 4.5, `LARGE_TEXT_CONTRAST_MINIMUM` 3, `NON_TEXT_CONTRAST_MINIMUM` 3 |
+| `focusRingPaint(before, after, color)` | New pixels of the ring color, their bounds, and each edge | More than 20 pixels, wider and taller than 15px, more than 8 pixels and an unbroken middle third on each edge |
+| `borderThickness(image, color)` | Thickness of each side, from the middle of the edge inward | The width that the caller gives to `borderProblems` |
+
+Two colors match when each red, green and blue channel is within 2 of the
+other. This tolerance absorbs antialiasing and color rounding between two
+screenshots. Each function accepts a different tolerance as its last
+argument.
+
+These modules give the same results as the USWDS accessibility harness
+checks that they come from. Their unit tests use synthetic images. Each
+test has a broken ring or border that the measurement must report.
+
+### Text contrast from computed styles
+
+`@irs-public/aloud/web/paint` measures text contrast on a live page. Each
+function takes a Playwright `Locator` for one element. aloud does not load
+Playwright for this module; the caller gives the `Locator`.
+
+```mermaid
+flowchart LR
+  L[Locator] --> S["paintStyles(): computed styles of the element and its ancestors"]
+  S --> Q{"solidColorProblems() empty?"}
+  Q -->|no| N[Problems: the colors are not valid]
+  Q -->|yes| C["solidColors(): composite each background from a white canvas"]
+  C --> R["contrast() against the minimum"]
+  R --> P[Ratio, minimum, colors and problems]
+```
+
+- `textContrast(locator)` returns the ratio, the minimum, the colors and a
+  problem list. The minimum is 3:1 for large text (24px, or 18.67px and
+  bold) and 4.5:1 for other text. Give `minimum` to use a different value.
+- `inputTextContrast(locator, { placeholder })` measures the entered value
+  or the placeholder of a field. The placeholder opacity multiplies its
+  color.
+- The calculation is correct only when each ancestor paints a solid,
+  opaque background. `solidColorProblems` names each style that breaks
+  this rule. Examples are a background image, opacity, a filter, a blend
+  mode, hidden visibility and a text shadow. When the list is not empty,
+  `textContrast` returns these problems and no ratio.
+
+`test/web-paint-smoke.mjs` runs these functions in Chromium on a page with
+known colors. `npm run test:web` includes it.
+
+### Focus ring in screenshot pixels
+
+`@irs-public/aloud/web/focus-ring` measures the focus ring of a focused
+control on a live page. The ring must be a CSS outline. A ring drawn with
+box-shadow, a border or a pseudo-element is not an outline, and the
+measurement reports it as missing.
+
+```mermaid
+flowchart LR
+  F[Focused Locator] --> O["outlineState(): color, width, offset, opacity, box"]
+  O --> C["outlineClip(): box + outline + 6px of surface"]
+  C --> S[One screenshot, decoded with pngjs]
+  S --> E[Expected ring color over the surface]
+  E --> X["outlineSides(): samples on each side"]
+  X --> P[Problems]
+```
+
+`outlineRingPaint(page, locator)` returns the outline state, the expected
+ring color, the samples on each side and a problem list. It reports a
+problem when:
+
+- DOM focus is not on the control.
+- The outline style is `none` or its width is 0.
+- The ring color differs from the surface by 10 or less in each channel.
+- A side shows the ring at fewer than 3 sample points. Samples are 2px
+  apart and start 8px from each corner.
+
+The control's opacity applies to the ring too, so the expected color
+includes it. Screenshots are decoded with the pinned pngjs peer. Install
+it with `npm install --save-dev pngjs@7.0.0`, or give a `decode` function.
+
+### Target size on a live page
+
+`@irs-public/aloud/web/target-size` applies WCAG 2.5.8 Target Size
+(Minimum) on a live page. The mobile engines apply the same 24px minimum.
+
+```mermaid
+flowchart TB
+  T[Target] --> C{Covered at its center?}
+  C -->|yes| F1[Problem]
+  C -->|no| S{Holds an uncovered 24x24 square?}
+  S -->|yes| P[Pass]
+  S -->|no| B{Box partly covered?}
+  B -->|yes| F2[Problem: the box is not the target]
+  B -->|no| R{24px circle meets a neighbor box or an undersized neighbor circle?}
+  R -->|no| P
+  R -->|yes| F3[Problem]
+```
+
+- `targetSizeReport(targets, { others, spacing })` hit-tests each
+  visible, enabled target in the browser. It returns the measurements and
+  one message for each problem, with the measured box. Disabled controls
+  are not targets. With `spacing: false`, only the 24px square counts.
+- `inlineTargetReport(targets)` applies the inline exception to links in
+  running text. A link passes when it is laid out inline among other
+  words, no line is taller than the text around it, and the pointer
+  reaches the center of each line.
+- `targetSizeProblems` and `inlineTargetProblems` are the pure rules. They
+  take one measurement and return its problems.
+
+### Forced colors
+
+`@irs-public/aloud/web/forced-colors` makes forced-colors checks valid.
+Emulate forced colors with Playwright:
+`page.emulateMedia({ forcedColors: "active" })`.
+
+```mermaid
+flowchart LR
+  E[emulateMedia forcedColors active] --> P["forcedColorsProbe()"]
+  P --> Q{"forcedColorsProblems() empty?"}
+  Q -->|no| N[Do not trust the check: colors are not forced]
+  Q -->|yes| C[Run the forced-colors checks]
+  C --> G["grayTextReport(): disabled controls use GrayText"]
+  C --> D["darkCanvasProblems(): dark palette"]
+```
+
+- `forcedColorsProblems(await forcedColorsProbe(page))` finds a browser
+  that matches `(forced-colors: active)` but keeps authored colors.
+  Playwright WebKit does this. Chromium and Firefox replace authored
+  colors with Canvas and CanvasText.
+- `grayTextReport(page, { selector })` requires the GrayText system color
+  on the text and border of native disabled and `aria-disabled="true"`
+  matches. Enabled matches must not use GrayText. Each part of a selector
+  list is matched as a whole.
+- `darkCanvasProblems(page)` requires Canvas to resolve to black. Chromium
+  gives a dark palette when the page also prefers a dark color scheme.
+  Firefox keeps its light palette.
+- `systemColor(page, keyword)` resolves a CSS system color keyword.
+
 ## Evidence and re-aggregation
 
 The run writes `web-run.json`, per-state `*.web.json`, screenshots, a summary,

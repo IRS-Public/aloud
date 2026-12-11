@@ -5,7 +5,15 @@ All notable changes to `@irs-public/aloud`. Versions follow
 minor release may change output. Changes that can alter an existing
 adopter's results are listed under "Behavior changes".
 
-## 0.2.0 (unreleased)
+## 0.2.1 (2026-12-03)
+
+### Packaging
+
+- **The README tells how to install.** A new "Install" section gives the
+  install command, lists the optional web peers, and the demo runs with
+  `npx -p github:IRS-Public/aloud aloud demo`.
+
+## 0.2.0 (2026-12-03)
 
 aloud becomes a shared Section 508 evidence -> OpenACR engine: its own
 native audits and other tools (such as the USWDS accessibility harness)
@@ -107,6 +115,37 @@ build drafts through one findings contract and one level policy.
 
 ### Added
 
+- **Forced colors.** `@irs-public/aloud/web/forced-colors` finds a browser
+  that matches `(forced-colors: active)` but keeps authored colors
+  (`forcedColorsProblems`), requires GrayText on disabled controls
+  (`grayTextReport`) and checks for a dark palette (`darkCanvasProblems`).
+  See [Forced colors](docs/web.md#forced-colors).
+- **Target size on a live page.** `@irs-public/aloud/web/target-size`
+  applies WCAG 2.5.8 in the browser: the uncovered 24px square, the
+  spacing exception, covered targets and the inline exception for links
+  in running text (`targetSizeReport`, `inlineTargetReport`). See
+  [Target size on a live page](docs/web.md#target-size-on-a-live-page).
+- **Focus ring in screenshot pixels.** `@irs-public/aloud/web/focus-ring`
+  measures the outline focus ring of a focused control on a live page and
+  reports each side that the ring does not paint (`outlineRingPaint`).
+  pngjs 7.0.0 is a new optional web peer for screenshot decoding. See
+  [Focus ring in screenshot pixels](docs/web.md#focus-ring-in-screenshot-pixels).
+- **Text contrast from computed styles.** `@irs-public/aloud/web/paint`
+  measures text contrast on a live page from a Playwright `Locator`: the
+  ratio, the WCAG minimum for the text size and weight, the colors, and a
+  problem list (`textContrast`, `inputTextContrast`). It refuses to
+  calculate over a background image, opacity, a filter, a blend mode,
+  hidden visibility or a text shadow, and names each one
+  (`solidColorProblems`). See
+  [Text contrast from computed styles](docs/web.md#text-contrast-from-computed-styles).
+- **Web paint measurements.** `@irs-public/aloud/web/color` calculates
+  WCAG relative luminance and contrast ratios and parses resolved CSS
+  colors. `@irs-public/aloud/web/pixels` measures decoded RGBA screenshots:
+  the pixels that a state change adds, a focus ring on each of its four
+  sides (`focusRingPaint`, `focusRingProblems`) and the thickness of each
+  side of a border (`borderThickness`, `borderProblems`). Neither module
+  starts a browser or needs an image library. See
+  [Paint measurements](docs/web.md#paint-measurements).
 - **VoiceOver runner setup.** `src/web/voiceover-setup.mjs`
   (`@irs-public/aloud/web/voiceover-setup`, or run with node) runs Guidepup's
   setup with a cleanup and a second attempt, then its install. It names a

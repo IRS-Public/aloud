@@ -9,8 +9,6 @@ It distinguishes successful evidence collection from app accessibility findings.
 
 ## 1. Apple accessibility audit
 
-Tracking: [#21](https://github.com/IRS-Public/aloud/issues/21).
-
 The first implementation is `aloud ios --apple-audit`:
 
 - Capture native findings on every navigated screen alongside tree checks.
@@ -25,8 +23,6 @@ screen. Only introduce gating or WCAG mappings with corresponding fixtures
 and explicit per-screen native-check coverage.
 
 ## 2. Real VoiceOver
-
-Tracking: [#23](https://github.com/IRS-Public/aloud/issues/23).
 
 The Xcode 27 harness is integrated as opt-in partial capture through
 `--voiceover real --no-gate`. It preserves raw speech and identities,
@@ -59,8 +55,6 @@ Still required before promotion to the default:
 
 ## 3. TalkBack focus stepping
 
-Tracking: [#24](https://github.com/IRS-Public/aloud/issues/24).
-
 The opt-in `--talkback focus` implementation uses a shell-restricted companion
 inside the pinned source build. It invokes TalkBack's gesture controller,
 records actual focus and speech requests, and requires backward and forward
@@ -74,8 +68,6 @@ traversal evidence alone does not establish correct focus order or conformance.
 
 ## 4. Logging TTS engine
 
-Tracking: [#25](https://github.com/IRS-Public/aloud/issues/25).
-
 The opt-in `--talkback focus --tts logging` mode pairs a durable request ledger
 with independent engine receipts and Android completion/interruption callbacks.
 It keeps queued-but-flushed requests explicit, preserves incomplete evidence
@@ -88,8 +80,6 @@ engine generates synthetic silence, not spoken words. Verified request
 accounting does not prove audible delivery or correct focus order.
 
 ## 5. Accessibility Test Framework and richer Android nodes
-
-Tracking: [#26](https://github.com/IRS-Public/aloud/issues/26).
 
 The opt-in `--atf` implementation captures native hints, `stateDescription`,
 `paneTitle`, and the AndroidX role-description extra. Six pinned ATF 4.1.1

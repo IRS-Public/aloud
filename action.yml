@@ -17,7 +17,7 @@
 # output, and no parent directories for `out`.
 name: aloud acr
 description: Build a draft Section 508 / WCAG 2.2 OpenACR from an aloud findings JSON file.
-author: IRS-Public
+author: Justin Adelman
 
 inputs:
   findings:
