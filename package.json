@@ -1,12 +1,12 @@
 {
-  "name": "@onequbitaway/aloud",
+  "name": "@irs-public/aloud",
   "version": "0.2.1",
   "publishConfig": {
     "access": "public"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/onequbitaway/aloud.git"
+    "url": "git+https://github.com/IRS-Public/aloud.git"
   },
   "license": "CC0-1.0",
   "author": "Justin Adelman",

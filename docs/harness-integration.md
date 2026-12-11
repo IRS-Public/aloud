@@ -19,7 +19,7 @@ aloud at a reviewed commit and imports `src/web/nvda.mjs`,
 `src/web/voiceover.mjs` by path: NVDA on Windows through the first two,
 Safari and VoiceOver on macOS through the last two. aloud keeps those paths
 and their exports stable (they are also exported as
-`@onequbitaway/aloud/web/nvda`, `/web/dependencies` and `/web/voiceover`).
+`@irs-public/aloud/web/nvda`, `/web/dependencies` and `/web/voiceover`).
 Both of aloud's drivers are ports of the harness's own native driver. The
 Safari + VoiceOver driver (see [web.md](web.md#voiceover-command-capture-safari))
 carries its failure context (`captureContext`), typed punctuation,

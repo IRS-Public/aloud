@@ -19,19 +19,19 @@ const require = createRequire(import.meta.url);
 
 // Each named entry and the source file it must be.
 const ENTRIES = {
-  "@onequbitaway/aloud": "../src/index.mjs",
-  "@onequbitaway/aloud/acr": "../src/acr/index.mjs",
-  "@onequbitaway/aloud/rules": "../src/rules/catalog.mjs",
-  "@onequbitaway/aloud/web/nvda": "../src/web/nvda.mjs",
-  "@onequbitaway/aloud/web/voiceover": "../src/web/voiceover.mjs",
-  "@onequbitaway/aloud/web/voiceover-setup": "../src/web/voiceover-setup.mjs",
-  "@onequbitaway/aloud/web/dependencies": "../src/web/dependencies.mjs",
-  "@onequbitaway/aloud/web/color": "../src/web/color.mjs",
-  "@onequbitaway/aloud/web/pixels": "../src/web/pixels.mjs",
-  "@onequbitaway/aloud/web/paint": "../src/web/paint.mjs",
-  "@onequbitaway/aloud/web/focus-ring": "../src/web/focus-ring.mjs",
-  "@onequbitaway/aloud/web/target-size": "../src/web/target-size.mjs",
-  "@onequbitaway/aloud/web/forced-colors": "../src/web/forced-colors.mjs",
+  "@irs-public/aloud": "../src/index.mjs",
+  "@irs-public/aloud/acr": "../src/acr/index.mjs",
+  "@irs-public/aloud/rules": "../src/rules/catalog.mjs",
+  "@irs-public/aloud/web/nvda": "../src/web/nvda.mjs",
+  "@irs-public/aloud/web/voiceover": "../src/web/voiceover.mjs",
+  "@irs-public/aloud/web/voiceover-setup": "../src/web/voiceover-setup.mjs",
+  "@irs-public/aloud/web/dependencies": "../src/web/dependencies.mjs",
+  "@irs-public/aloud/web/color": "../src/web/color.mjs",
+  "@irs-public/aloud/web/pixels": "../src/web/pixels.mjs",
+  "@irs-public/aloud/web/paint": "../src/web/paint.mjs",
+  "@irs-public/aloud/web/focus-ring": "../src/web/focus-ring.mjs",
+  "@irs-public/aloud/web/target-size": "../src/web/target-size.mjs",
+  "@irs-public/aloud/web/forced-colors": "../src/web/forced-colors.mjs",
 };
 
 describe("package exports", () => {
@@ -44,8 +44,8 @@ describe("package exports", () => {
   });
 
   it("exposes the OpenACR engine at the root and at ./acr", async () => {
-    const root = await import("@onequbitaway/aloud");
-    const acr = await import("@onequbitaway/aloud/acr");
+    const root = await import("@irs-public/aloud");
+    const acr = await import("@irs-public/aloud/acr");
     for (const name of ["buildAcr", "toYaml", "validateAcr", "validateFindings", "summaryMarkdown", "levelCounts"]) {
       assert.equal(typeof root[name], "function", name);
       assert.equal(root[name], acr[name], name);
@@ -54,41 +54,41 @@ describe("package exports", () => {
   });
 
   it("keeps the APIs the USWDS harness uses from the web drivers", async () => {
-    const nvda = await import("@onequbitaway/aloud/web/nvda");
+    const nvda = await import("@irs-public/aloud/web/nvda");
     for (const name of ["startNvda", "nvdaCommand", "stopNvda"]) assert.equal(typeof nvda[name], "function", name);
-    const dependencies = await import("@onequbitaway/aloud/web/dependencies");
+    const dependencies = await import("@irs-public/aloud/web/dependencies");
     for (const name of ["webDependency", "axeCoreSource"]) assert.equal(typeof dependencies[name], "function", name);
-    const voiceover = await import("@onequbitaway/aloud/web/voiceover");
+    const voiceover = await import("@irs-public/aloud/web/voiceover");
     for (const name of ["startVoiceOver", "voiceOverCommand", "settleVoiceOver", "stopVoiceOver"]) {
       assert.equal(typeof voiceover[name], "function", name);
     }
-    const setup = await import("@onequbitaway/aloud/web/voiceover-setup");
+    const setup = await import("@irs-public/aloud/web/voiceover-setup");
     for (const name of ["setupVoiceOver", "setupRefusal"]) assert.equal(typeof setup[name], "function", name);
     assert.equal(setup.SETUP_UNAVAILABLE, "VOICEOVER_SETUP_UNAVAILABLE");
   });
 
   it("exposes the rule catalog at ./rules", async () => {
-    const rules = await import("@onequbitaway/aloud/rules");
+    const rules = await import("@irs-public/aloud/rules");
     assert.equal(typeof rules.RULES, "object");
     assert.equal(typeof rules.ruleSpec, "function");
   });
 
   it("keeps deep src/, bin/, and example paths working, as before 0.2.0", async () => {
-    const deep = await import("@onequbitaway/aloud/src/acr/index.mjs");
+    const deep = await import("@irs-public/aloud/src/acr/index.mjs");
     assert.equal(deep, await import("../src/acr/index.mjs"));
-    const compat = await import("@onequbitaway/aloud/src/report/openacr.mjs");
+    const compat = await import("@irs-public/aloud/src/report/openacr.mjs");
     assert.equal(typeof compat.buildAcr, "function");
-    assert.equal(require.resolve("@onequbitaway/aloud/bin/aloud.mjs"), join(ROOT, "bin/aloud.mjs"));
+    assert.equal(require.resolve("@irs-public/aloud/bin/aloud.mjs"), join(ROOT, "bin/aloud.mjs"));
     assert.equal(
-      require.resolve("@onequbitaway/aloud/examples/aloud.config.example.json"),
+      require.resolve("@irs-public/aloud/examples/aloud.config.example.json"),
       join(ROOT, "examples/aloud.config.example.json"),
     );
   });
 
   it("resolves the findings schema and package.json", () => {
-    const schema = require("@onequbitaway/aloud/findings.schema.json");
+    const schema = require("@irs-public/aloud/findings.schema.json");
     assert.deepEqual(schema, JSON.parse(readFileSync(join(ROOT, "src/acr/findings.schema.json"), "utf8")));
-    assert.equal(require("@onequbitaway/aloud/package.json").version, pkg.version);
+    assert.equal(require("@irs-public/aloud/package.json").version, pkg.version);
   });
 
   it("points every export at a file that exists and ships in the package", () => {

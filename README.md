@@ -4,8 +4,7 @@
 
 **The first 508 audit that actually listens.**
 
-[![npm](https://img.shields.io/npm/v/@onequbitaway/aloud.svg)](https://www.npmjs.com/package/@onequbitaway/aloud)
-[![ci](https://github.com/onequbitaway/aloud/actions/workflows/ci.yml/badge.svg)](https://github.com/onequbitaway/aloud/actions/workflows/ci.yml)
+[![ci](https://github.com/IRS-Public/aloud/actions/workflows/ci.yml/badge.svg)](https://github.com/IRS-Public/aloud/actions/workflows/ci.yml)
 [![license: CC0-1.0](https://img.shields.io/badge/license-CC0--1.0-blue.svg)](LICENSE)
 [![node >= 22](https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg)](package.json)
 
@@ -28,7 +27,7 @@ Around the capture:
 
 - **One rule catalog.** Every tree rule's platform, severity, WCAG criteria,
   and a plain statement of what it checks live in `src/rules/catalog.mjs`
-  (`@onequbitaway/aloud/rules`). The rule engines and the OpenACR draft both
+  (`@irs-public/aloud/rules`). The rule engines and the OpenACR draft both
   read it, so they cannot disagree.
 - **WCAG 2.5.8 at its real minimum.** Target size fails under 24dp/24pt,
   with the spacing exception; Android's 48dp and Apple's 44pt guidelines
@@ -45,14 +44,14 @@ Around the capture:
   a manual review) into a draft OpenACR that lists every criterion and
   never shows a silent pass: `aloud acr`, a library, and a
   [GitHub Action](docs/ci.md#draft-an-openacr-with-the-github-action).
-- **Shared screen-reader drivers.** `@onequbitaway/aloud/web/nvda` and
+- **Shared screen-reader drivers.** `@irs-public/aloud/web/nvda` and
   `/web/voiceover` start, command, and stop NVDA and VoiceOver for browser
   tests. The [USWDS accessibility harness](docs/harness-integration.md)
   uses them for its own screen-reader suites.
 - **Web paint checks that axe-core cannot do.** Text contrast with the
   ratio and colors, a focus ring on each of its four sides in screenshot
   pixels, WCAG 2.5.8 target size, and valid forced-colors checks, as
-  library modules under `@onequbitaway/aloud/web/`. See
+  library modules under `@irs-public/aloud/web/`. See
   [Paint measurements](docs/web.md#paint-measurements).
 
 Both mobile audit legs have passed real CI runs on the federal mobile app
@@ -74,13 +73,13 @@ hear. The first audits were hearings. This one is too.
 
 ## Install
 
-aloud is on npm as
-[`@onequbitaway/aloud`](https://www.npmjs.com/package/@onequbitaway/aloud).
-It needs Node.js 22 or later.
+aloud installs from this repository. It needs Node.js 22 or later.
 
 ```bash
-npm install --save-dev @onequbitaway/aloud
+npm install --save-dev github:IRS-Public/aloud
 ```
+
+The package name in imports is `@irs-public/aloud`.
 
 The mobile audits and the OpenACR engine need nothing more. The web checks
 use optional peers at pinned versions. Install only the peers that you use:
@@ -91,17 +90,13 @@ use optional peers at pinned versions. Install only the peers that you use:
 | Focus ring in screenshot pixels | `pngjs@7.0.0` |
 | NVDA or VoiceOver capture | `@guidepup/guidepup@0.34.0` |
 
-Each release from 0.2.1 has an npm provenance statement. The statement
-links the published version to the commit and the workflow run that built
-it. See [Releases](CONTRIBUTING.md#releases).
-
 ## Try it in 60 seconds
 
 No emulator, no simulator, no setup. The demo replays a captured audit of a
 bundled sample screen through the real pipeline:
 
 ```bash
-npx -p @onequbitaway/aloud aloud demo
+npx -p github:IRS-Public/aloud aloud demo
 ```
 
 From a checkout of this repository, run `npm install` and then
@@ -133,11 +128,11 @@ draft OpenACR. Write a findings document (see
 [`examples/findings.example.json`](examples/findings.example.json)), then:
 
 ```bash
-npx aloud acr --findings node_modules/@onequbitaway/aloud/examples/findings.example.json --out acr-draft.yaml
+npx aloud acr --findings node_modules/@irs-public/aloud/examples/findings.example.json --out acr-draft.yaml
 ```
 
 The package ships the example, so that command works in any project that
-has `@onequbitaway/aloud` installed. From a checkout of this repository, run
+has `@irs-public/aloud` installed. From a checkout of this repository, run
 `node bin/aloud.mjs acr --findings examples/findings.example.json --out acr-draft.yaml`
 instead. For your own evidence, pass your findings file.
 
@@ -150,7 +145,7 @@ fields fail the command with every problem listed, and nothing is
 written. In code:
 
 ```js
-import { buildAcr, toYaml } from "@onequbitaway/aloud";
+import { buildAcr, toYaml } from "@irs-public/aloud";
 // The report date comes from findings.provenance.date or options.date; the
 // library throws without one (the CLI falls back to today).
 const yaml = toYaml(buildAcr(findings, { date: "2026-09-30" }));
@@ -258,7 +253,7 @@ needs no emulator, simulator, or screen reader. Browser dependencies are
 optional for mobile-only installs.
 
 ```bash
-npm install --save-dev @onequbitaway/aloud playwright@1.63.0 @axe-core/playwright@4.13.0
+npm install --save-dev github:IRS-Public/aloud playwright@1.63.0 @axe-core/playwright@4.13.0
 npx playwright install chromium
 npx aloud web --url http://127.0.0.1:3000
 open aloud-report/web/index.html
@@ -318,8 +313,8 @@ level, and every note says so. It is built by the same engine as
 [docs/openacr.md](docs/openacr.md#aloud-openacr-alouds-own-audits).
 
 In code, the same engine is the package's main entry:
-`import { buildAcr, toYaml } from "@onequbitaway/aloud"`. The package also
-exports `@onequbitaway/aloud/rules` (the rule catalog) and the web drivers
+`import { buildAcr, toYaml } from "@irs-public/aloud"`. The package also
+exports `@irs-public/aloud/rules` (the rule catalog) and the web drivers
 (`/web/nvda`, `/web/voiceover`, `/web/dependencies`); deep `src/`, `bin/`,
 and `examples/` paths keep working. See [docs/openacr.md](docs/openacr.md#package-entry-points).
 
@@ -349,7 +344,7 @@ the `aloud acr` action in this repository, pinned to a commit:
 
 ```yaml
 - id: acr
-  uses: onequbitaway/aloud@<full commit sha>
+  uses: IRS-Public/aloud@<full commit sha>
   with:
     findings: findings.json   # required
     out: acr.yaml             # default

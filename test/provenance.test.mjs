@@ -236,7 +236,7 @@ describe("collectProvenance with a fake exec", () => {
   });
 
   it("records no app commit when requireRoot names another checkout (the demo under node_modules)", () => {
-    const home = join(dirname(ROOT), "project", "node_modules", "@onequbitaway", "aloud");
+    const home = join(dirname(ROOT), "project", "node_modules", "@irs-public", "aloud");
     const { exec } = fakeExec({
       [`${home}: git rev-parse --show-toplevel`]: `${join(dirname(ROOT), "project")}\n`,
       [`${home}: git rev-parse HEAD`]: `${OTHER_COMMIT}\n`,

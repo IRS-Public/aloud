@@ -135,7 +135,7 @@ Next acceptance steps:
 ## 7. Shared OpenACR engine
 
 One builder turns a findings document from any source into a draft
-OpenACR: `aloud acr`, the `@onequbitaway/aloud/acr` library, and the
+OpenACR: `aloud acr`, the `@irs-public/aloud/acr` library, and the
 "aloud acr" GitHub Action. `aloud openacr` uses it for aloud's own audits.
 The findings contract (`src/acr/findings.schema.json`) is versioned,
 closed, and validated before anything is written; a conservative default

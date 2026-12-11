@@ -74,7 +74,7 @@ instead of embedding credentials in `fill` steps.
 ## NVDA command capture
 
 NVDA is an experimental adapter with recorded Windows fixture acceptance below.
-The driver is also a library: `@onequbitaway/aloud/web/nvda` exports
+The driver is also a library: `@irs-public/aloud/web/nvda` exports
 `startNvda`, `nvdaCommand` (`press`, `type` and Guidepup's cursor
 commands), `nvdaListen` (a letter, a digit or a named key sent through
 Windows inside one capture held open for a window of 1000 to 30000 ms),
@@ -165,13 +165,13 @@ Safari's "Allow JavaScript from Apple Events", and full keyboard access:
 ```sh
 npm install --save-dev @guidepup/guidepup@0.34.0 @axe-core/playwright@4.13.0
 export ALOUD_ALLOW_NATIVE_DESKTOP=1
-node node_modules/@onequbitaway/aloud/src/web/voiceover-setup.mjs
+node node_modules/@irs-public/aloud/src/web/voiceover-setup.mjs
 defaults write com.apple.Safari AllowJavaScriptFromAppleEvents -bool true
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 2
 npx aloud web --url http://127.0.0.1:3000 --screen-reader voiceover
 ```
 
-The setup step (`setupVoiceOver`, from `@onequbitaway/aloud/web/voiceover-setup`)
+The setup step (`setupVoiceOver`, from `@irs-public/aloud/web/voiceover-setup`)
 runs Guidepup's `setup --ci` (preferences, permissions, Do Not Disturb)
 through `npx --yes @guidepup/setup@0.25.3`, or a command you pass as
 `guidepup`, behind the same guard. It refuses to run beside an existing
@@ -265,7 +265,7 @@ command logs: formatted by Guidepup, not audio, and silent windows prove
 nothing. A timed-out command is never retried, and no further reader is
 started in that process.
 
-The driver is also a library: `@onequbitaway/aloud/web/voiceover` exports
+The driver is also a library: `@irs-public/aloud/web/voiceover` exports
 `startVoiceOver`, `voiceOverCommand` (`press`, `type`, and the cursor
 commands), `voiceOverListen`, `voiceOverPassNextKey` (VoiceOver passes the
 next key to Safari untouched; like the other commands it settles first and
@@ -295,7 +295,7 @@ the Safari page's focus. `hostRefusal` names a
 machine that refuses Apple events, on which startup stops after one attempt;
 Guidepup wraps that refusal in its "VoiceOver cannot be started", so startup
 reads each failure with its causes.
-The NVDA driver is at `@onequbitaway/aloud/web/nvda`. The USWDS accessibility
+The NVDA driver is at `@irs-public/aloud/web/nvda`. The USWDS accessibility
 harness imports both drivers, the Safari helpers and the dependency pins
 from a pinned aloud checkout; see [the harness integration guide](harness-integration.md).
 
@@ -306,10 +306,10 @@ measure a focus ring, a border or a color that comes from a screenshot.
 Two library modules supply these measurements. They do not start a browser.
 They do not read files.
 
-- `@onequbitaway/aloud/web/color` calculates the WCAG relative luminance and
+- `@irs-public/aloud/web/color` calculates the WCAG relative luminance and
   contrast ratio. It also parses resolved CSS colors and composites a
   translucent color over its background.
-- `@onequbitaway/aloud/web/pixels` measures decoded RGBA screenshots. It finds
+- `@irs-public/aloud/web/pixels` measures decoded RGBA screenshots. It finds
   the pixels that a state change adds, a focus ring on each side, and the
   thickness of each side of a border.
 
@@ -346,7 +346,7 @@ test has a broken ring or border that the measurement must report.
 
 ### Text contrast from computed styles
 
-`@onequbitaway/aloud/web/paint` measures text contrast on a live page. Each
+`@irs-public/aloud/web/paint` measures text contrast on a live page. Each
 function takes a Playwright `Locator` for one element. aloud does not load
 Playwright for this module; the caller gives the `Locator`.
 
@@ -377,7 +377,7 @@ known colors. `npm run test:web` includes it.
 
 ### Focus ring in screenshot pixels
 
-`@onequbitaway/aloud/web/focus-ring` measures the focus ring of a focused
+`@irs-public/aloud/web/focus-ring` measures the focus ring of a focused
 control on a live page. The ring must be a CSS outline. A ring drawn with
 box-shadow, a border or a pseudo-element is not an outline, and the
 measurement reports it as missing.
@@ -408,7 +408,7 @@ it with `npm install --save-dev pngjs@7.0.0`, or give a `decode` function.
 
 ### Target size on a live page
 
-`@onequbitaway/aloud/web/target-size` applies WCAG 2.5.8 Target Size
+`@irs-public/aloud/web/target-size` applies WCAG 2.5.8 Target Size
 (Minimum) on a live page. The mobile engines apply the same 24px minimum.
 
 ```mermaid
@@ -437,7 +437,7 @@ flowchart TB
 
 ### Forced colors
 
-`@onequbitaway/aloud/web/forced-colors` makes forced-colors checks valid.
+`@irs-public/aloud/web/forced-colors` makes forced-colors checks valid.
 Emulate forced colors with Playwright:
 `page.emulateMedia({ forcedColors: "active" })`.
 

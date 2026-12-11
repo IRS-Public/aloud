@@ -3,7 +3,7 @@
 # as `aloud acr` on the command line (docs/openacr.md).
 #
 #   - id: acr
-#     uses: onequbitaway/aloud@<full commit sha>
+#     uses: IRS-Public/aloud@<full commit sha>
 #     with:
 #       findings: requirements-report/findings.json
 #       out: acr.yaml

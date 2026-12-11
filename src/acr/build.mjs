@@ -6,7 +6,7 @@
 // review. Nothing is omitted, and a passing finding must name the evidence,
 // covers text, or notes it rests on (see src/acr/findings.mjs).
 //
-//   import { buildAcr, toYaml } from "@onequbitaway/aloud/src/acr/index.mjs";
+//   import { buildAcr, toYaml } from "@irs-public/aloud/src/acr/index.mjs";
 //   writeFileSync("acr-draft.yaml", toYaml(buildAcr(findings, { date: "2026-09-30" })));
 //
 // Library only: no file writes and no side effects on import.
@@ -32,7 +32,7 @@ export const TRUNCATION_MARKER = "(truncated; see evidence)";
 export const DEFAULT_MAX_NOTE_LENGTH = 1500;
 const MIN_NOTE_LENGTH = 200;
 
-const DOCS_URL = "https://github.com/onequbitaway/aloud/blob/main/docs/openacr.md";
+const DOCS_URL = "https://github.com/IRS-Public/aloud/blob/main/docs/openacr.md";
 
 // End a fragment with a full stop unless it already ends a sentence. A
 // closing bracket or quote ends one only after a stop: "(see below.)" does,

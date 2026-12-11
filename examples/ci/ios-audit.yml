@@ -45,7 +45,7 @@ jobs:
           node-version: "24"
 
       - name: Install aloud
-        run: npm install --no-save github:onequbitaway/aloud
+        run: npm install --no-save github:IRS-Public/aloud
 
       # --- replace with your app's build ---
       # Produce a simulator .app. For an Xcode project this looks like:
