@@ -322,7 +322,10 @@ test("VoiceOver startup retries once, and a failed startup stops only what it st
   const reader = await start(io, voiceOver);
   assert.equal(reader, voiceOver);
   assert.equal(voiceOver.calls.filter(([name]) => name === "start").length, 2);
-  assert.deepEqual(voiceOver.calls[0][1], { capture: true, timeout: 10000, retries: 1, settings: { SCRShouldOutputVOInstructions: false } });
+  assert.deepEqual(voiceOver.calls[0][1], {
+    capture: true, timeout: 10000, retries: 1,
+    settings: { SCRShouldOutputVOInstructions: false, SCRConfigurationCursorTrackingMToVO: 0 },
+  });
   assert.ok(io.slept.includes(5000));
   await stopVoiceOver(reader);
 

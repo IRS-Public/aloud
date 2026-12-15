@@ -5,6 +5,19 @@ All notable changes to `@irs-public/aloud`. Versions follow
 minor release may change output. Changes that can alter an existing
 adopter's results are listed under "Behavior changes".
 
+## Unreleased
+
+### Behavior changes
+
+- **The mouse pointer no longer follows VoiceOver's cursor.** Guidepup's
+  VoiceOver preferences make the pointer follow the cursor, where Apple's
+  default ignores it, so a web page under test received mouse events that
+  no user with default settings causes. A list that takes focus on hover
+  (the USWDS combo box and time picker) took it while VoiceOver typed, and
+  later keys were lost. `startVoiceOver` now starts VoiceOver with
+  `SCRConfigurationCursorTrackingMToVO: 0` beside hints off
+  (`VOICEOVER_SETTINGS`).
+
 ## 0.2.1 (2026-12-03)
 
 ### Packaging
