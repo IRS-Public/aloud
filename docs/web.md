@@ -215,6 +215,10 @@ changes what the evidence can say:
   with `readPreference`; "unset" when a key is absent), the page URL, the
   owned window's id beside Safari's front window, and the frontmost
   application. A reading that fails is named in place of its value.
+- VoiceOver starts with hints off and the mouse pointer ignoring the
+  VoiceOver cursor, Apple's default (`VOICEOVER_SETTINGS`). Guidepup's own
+  preferences make the pointer follow the cursor, which hovers whatever the
+  cursor reaches.
 - `voiceover` steps send a VoiceOver cursor command: `next`, `previous`,
   `nextHeading`, `nextLandmark`, `nextLink`, `act`, `interact`, or
   `stopInteracting`. `speechIncludes` works on these and on `press` steps.

@@ -43,6 +43,14 @@ export const SETTLE = { quietMs: 1000, pollMs: 100, maxMs: 5000, fixedMs: 1500 }
 // phrase was not spoken after the command.
 export const LATE_SPEECH_MS = 3000;
 
+// The VoiceOver preferences each start applies over Guidepup's own: hints
+// off, and the mouse pointer ignoring the VoiceOver cursor, Apple's default
+// (see startVoiceOver).
+export const VOICEOVER_SETTINGS = Object.freeze({
+  SCRShouldOutputVOInstructions: false,
+  SCRConfigurationCursorTrackingMToVO: 0,
+});
+
 // A timed-out Guidepup or AppleScript action cannot be cancelled. Once one
 // times out, this process never starts another reader or sends it commands.
 let timedOut = false;
@@ -441,8 +449,13 @@ export async function startVoiceOver({ env = process.env, platform = process.pla
     // option counts attempts. Hints ("To click this button, press
     // Control-Option-Space.") arrive a second after an item and spill into
     // the next capture, so they are turned off; descriptions stay on.
+    // Guidepup's preferences make the mouse pointer follow the VoiceOver
+    // cursor, where Apple's default ignores it. A pointer that follows lands
+    // on whatever the cursor reaches, so the page gets mouse events no user
+    // with default settings causes: a list that takes focus on hover takes
+    // it while the user types. The pointer is put back to Apple's default.
     await withAttempts(
-      () => voiceOver.start({ capture: true, timeout: 10000, retries: 1, settings: { SCRShouldOutputVOInstructions: false } }),
+      () => voiceOver.start({ capture: true, timeout: 10000, retries: 1, settings: { ...VOICEOVER_SETTINGS } }),
       {
         attempts: START_ATTEMPTS,
         between: async () => {
