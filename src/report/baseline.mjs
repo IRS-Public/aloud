@@ -37,9 +37,9 @@ import { join, resolve } from "node:path";
 import { cliArgs } from "../cli-args.mjs";
 import { parseAcceptFlags } from "./accepted.mjs";
 import { mergeBaseline } from "./baseline-merge.mjs";
-import { configBaselineFor, platformForReportDir } from "./platform.mjs";
+import { configBaselineFor, explicitNativePlatform, platformForReportDir } from "./platform.mjs";
 import { readTreeReport } from "./tree-report.mjs";
-import { claimScreen, migrationNote, readEvidenceProvenance } from "./validation.mjs";
+import { claimScreen, migrationNote, readEvidenceProvenance, treeReportPlatform } from "./validation.mjs";
 import { combineProvenance } from "../provenance.mjs";
 
 const USAGE =
@@ -94,6 +94,7 @@ if (platform === "web") {
   process.exit(1);
 }
 const isIos = platform === "ios";
+const explicitPlatform = explicitNativePlatform(reportDir);
 let baselinePath = opt("baseline");
 if (baselinePath === undefined && cfg) {
   try { baselinePath = configBaselineFor(positionals[0] ?? reportDir, platform, cfg); }
@@ -122,12 +123,23 @@ const files = readdirSync(reportDir)
 const sources = [];
 // Which file spoke for each screen (see claimScreen).
 const treeFiles = new Map();
+let evidencePlatform = explicitPlatform;
 for (const file of files) {
   // The same reading `aloud report` uses: ATF reports are recomputed from
   // their native evidence, so their gate is the current one.
   const raw = JSON.parse(readFileSync(join(reportDir, file), "utf8"));
   sources.push({ file, provenance: readEvidenceProvenance(raw, file) });
-  const report = readTreeReport(raw, file, { isIos });
+  const report = readTreeReport(raw, file, { isIos, platform: evidencePlatform ?? undefined });
+  const foundPlatform = treeReportPlatform(report);
+  if (foundPlatform) {
+    if (evidencePlatform && foundPlatform !== evidencePlatform) {
+      console.error(
+        `aloud baseline: ${file} contains ${foundPlatform} evidence, but report dir ${reportDir} holds ${evidencePlatform} evidence`,
+      );
+      process.exit(1);
+    }
+    evidencePlatform = foundPlatform;
+  }
   // An ordinary report from before the touch-target reclassification
   // holds no evidence for the rule that now gates 2.5.8; accepting it
   // would bless counts nobody measured.
@@ -166,7 +178,12 @@ try {
 
 let result;
 try {
-  result = mergeBaseline(existing, gates, { prune: flag("prune"), accept, field: baselinePath });
+  result = mergeBaseline(existing, gates, {
+    prune: flag("prune"),
+    accept,
+    field: baselinePath,
+    platform: evidencePlatform ?? undefined,
+  });
 } catch (error) {
   console.error(`aloud baseline: ${error.message}`);
   process.exit(1);

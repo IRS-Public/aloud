@@ -18,7 +18,8 @@
 // throws instead of being written.
 
 import { keepAccepted, unexplainedRuleIds, validateAcceptedEntry, withAccepted } from "./accepted.mjs";
-import { readBaseline } from "./validation.mjs";
+import { RULES } from "../rules/catalog.mjs";
+import { readBaseline, validateGate } from "./validation.mjs";
 
 // existing   the baseline file as parsed ({} when there is none)
 // gates      { screenId: { errors, ruleIds } } from this run's validated reports
@@ -33,14 +34,19 @@ import { readBaseline } from "./validation.mjs";
 //   migrated    readBaseline's migration list for the kept screens
 //   unexplained [{ screen, ruleIds }] baselined ids with no accepted reason
 // }
-export function mergeBaseline(existing, gates, { prune = false, accept = null, field = "baseline" } = {}) {
-  const { migrated } = readBaseline(existing, field);
+export function mergeBaseline(existing, gates, { prune = false, accept = null, field = "baseline", platform } = {}) {
+  const { migrated, platform: existingPlatform } = readBaseline(existing, field, { platform });
   const updated = Object.keys(gates).sort();
   if (updated.length === 0) throw new Error("No gate reports found — nothing written.");
 
+  let activePlatform = platform ?? existingPlatform;
   const merged = { ...existing };
   const dropped = [];
   for (const screen of updated) {
+    validateGate(gates[screen], `gate for screen "${screen}"`, { platform: activePlatform ?? undefined });
+    if (!activePlatform && gates[screen].ruleIds.length) {
+      activePlatform = RULES[gates[screen].ruleIds[0]].platform;
+    }
     const { errors, ruleIds } = gates[screen];
     const { kept, dropped: stale } = keepAccepted(existing[screen]?.accepted, ruleIds);
     dropped.push(...stale.map(({ ruleId }) => ({ screen, ruleId })));
@@ -57,7 +63,7 @@ export function mergeBaseline(existing, gates, { prune = false, accept = null, f
   const baseline = Object.fromEntries(Object.entries(merged).sort(([a], [b]) => a.localeCompare(b)));
   // Validate what is about to be written, and read it in the current
   // classification for the unexplained-id warning.
-  const current = readBaseline(baseline, field).baseline;
+  const current = readBaseline(baseline, field, { platform: activePlatform ?? undefined }).baseline;
   return {
     baseline,
     updated,

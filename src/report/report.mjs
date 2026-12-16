@@ -27,10 +27,21 @@ import { focusTtsSummary, validateFocusTts } from "../android/tts-evidence.mjs";
 import { validateVoiceOverCapture } from "../ios/voiceover-capture.mjs";
 import { reportWeb } from "../web/report.mjs";
 import { cliArgs } from "../cli-args.mjs";
-import { configBaselineFor, platformForReportDir } from "./platform.mjs";
+import {
+  TRANSCRIPT_SOURCE_PLATFORMS,
+  configBaselineFor,
+  explicitNativePlatform,
+  platformForReportDir,
+} from "./platform.mjs";
 import { readTreeReport } from "./tree-report.mjs";
 import { keepAccepted } from "./accepted.mjs";
-import { claimScreen, migrationNote, readBaseline, readEvidenceProvenance } from "./validation.mjs";
+import {
+  claimScreen,
+  migrationNote,
+  readBaseline,
+  readEvidenceProvenance,
+  treeReportPlatform,
+} from "./validation.mjs";
 import { combineProvenance } from "../provenance.mjs";
 import { validateScreenId } from "../screen-id.mjs";
 
@@ -59,6 +70,7 @@ if (!OUT) {
 }
 const PLATFORM = platformForReportDir(OUT);
 const isIos = PLATFORM === "ios";
+const EXPLICIT_PLATFORM = PLATFORM === "web" ? null : explicitNativePlatform(OUT);
 let BASELINE = opt("baseline");
 if (BASELINE === undefined && cfg) {
   try { BASELINE = configBaselineFor(OUT, PLATFORM, cfg); }
@@ -84,11 +96,16 @@ if (PLATFORM === "web") {
 // warning and the report is written without accepted reasons, so a
 // capture-only leg (--no-gate) still produces its evidence.
 let baseline = null;
+let baselinePlatform = null;
 let migratedScreens = new Set();
 if (BASELINE && (GATE || existsSync(BASELINE))) {
   let loaded = null;
   try {
-    loaded = readBaseline(existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : {}, BASELINE);
+    loaded = readBaseline(
+      existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : {},
+      BASELINE,
+      { platform: EXPLICIT_PLATFORM ?? undefined },
+    );
   } catch (error) {
     if (GATE) throw error;
     console.warn(
@@ -98,6 +115,7 @@ if (BASELINE && (GATE || existsSync(BASELINE))) {
   }
   if (loaded) {
     baseline = loaded.baseline;
+    baselinePlatform = loaded.platform;
     migratedScreens = new Set(loaded.migrated.map(({ screen }) => screen));
     const note = GATE ? migrationNote(loaded.migrated, BASELINE) : "";
     if (note) console.warn(note);
@@ -111,6 +129,14 @@ const sources = [];
 // Which file spoke for each screen, per kind of file (see claimScreen).
 const treeFiles = new Map();
 const transcriptFiles = new Map();
+let evidencePlatform = EXPLICIT_PLATFORM;
+const claimPlatform = (found, file) => {
+  if (!found) return;
+  if (evidencePlatform && found !== evidencePlatform) {
+    throw new Error(`${file} contains ${found} evidence, but report dir ${OUT} holds ${evidencePlatform} evidence`);
+  }
+  evidencePlatform = found;
+};
 for (const f of readdirSync(OUT).sort()) {
   if (f.endsWith(".tree.json")) {
     // ATF reports are recomputed from their native evidence; older
@@ -118,13 +144,17 @@ for (const f of readdirSync(OUT).sort()) {
     // marked unchecked (see tree-report.mjs).
     const raw = read(f);
     sources.push({ file: f, provenance: readEvidenceProvenance(raw, f) });
-    const r = readTreeReport(raw, f, { isIos });
+    const r = readTreeReport(raw, f, { isIos, platform: evidencePlatform ?? undefined });
+    claimPlatform(treeReportPlatform(r), f);
     claimScreen(treeFiles, r.screen, f, "tree report");
     screens[r.screen] = { ...screens[r.screen], ...r };
   } else if (f.endsWith(".transcript.json")) {
     const r = read(f);
     sources.push({ file: f, provenance: readEvidenceProvenance(r, f) });
     claimScreen(transcriptFiles, r.screen, f, "transcript");
+    if (r.source !== undefined && Object.hasOwn(TRANSCRIPT_SOURCE_PLATFORMS, r.source)) {
+      claimPlatform(TRANSCRIPT_SOURCE_PLATFORMS[r.source], f);
+    }
     if (r.source === "voiceover" || r.voiceOver !== undefined) {
       if (r.source !== "voiceover" || !r.voiceOver || r.voiceOver.screen !== r.screen) {
         throw new Error(`invalid real VoiceOver evidence in ${f}`);
@@ -165,6 +195,17 @@ const ids = Object.keys(screens).sort();
 if (ids.length === 0) {
   console.error("no per-screen reports found — nothing to aggregate");
   process.exit(1);
+}
+
+if (baseline && baselinePlatform && evidencePlatform && baselinePlatform !== evidencePlatform) {
+  const message =
+    `baseline ${BASELINE} contains ${baselinePlatform} rule ids, but report dir ${OUT} holds ${evidencePlatform} evidence`;
+  if (GATE) throw new Error(message);
+  console.warn(
+    `warning: ignoring the baseline for this report (no --gate): ${message}. ` +
+      "Accepted reasons are left out; fix the baseline before gating.",
+  );
+  baseline = null;
 }
 
 // One report describes one run. Refuse files from different runs before

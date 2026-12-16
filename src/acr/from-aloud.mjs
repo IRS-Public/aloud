@@ -47,11 +47,14 @@ import {
   CRITERIA,
   RECLASSIFIED,
   RULES as RULE_CATALOG,
+  checkUncheckedRuleConflict,
   reclassifiedCriteria,
   rulesForCriterion,
   splitReclassified,
+  validateGatingRuleIds,
 } from "../rules/catalog.mjs";
 import { isIssueUrl, keepAccepted, validateAccepted } from "../report/accepted.mjs";
+import { TRANSCRIPT_SOURCE_PLATFORMS } from "../report/platform.mjs";
 import { readSummaryProvenance } from "../report/validation.mjs";
 import {
   codeIdentity,
@@ -139,12 +142,7 @@ const isUuid = (value) =>
   typeof value === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
 
 // Each transcript source and the platform whose screen reader produces it.
-const TRANSCRIPT_SOURCES = {
-  talkback: "Android",
-  "talkback-focus": "Android",
-  "computed-voiceover": "iOS",
-  voiceover: "iOS",
-};
+const TRANSCRIPT_SOURCES = TRANSCRIPT_SOURCE_PLATFORMS;
 
 // The TalkBack build the focus pipeline is verified against, and the
 // speech sources it records.
@@ -301,6 +299,7 @@ function validateScreens(screens, platform = "input") {
         invalid(`uncheckedCriteria must list unique criteria a reclassified rule used to count toward (${allowed.join(", ")})`);
       }
       if (s.errors === null) invalid("uncheckedCriteria needs completed tree checks");
+      checkUncheckedRuleConflict(unchecked, s.ruleIds, { field: `${platform} ${id}` });
     }
   }
 }
@@ -313,26 +312,7 @@ function validateScreens(screens, platform = "input") {
 // as Android still fails on its old 44pt id.
 function validateRuleIds(screens, platform) {
   for (const [id, s] of Object.entries(screens)) {
-    for (const r of s.ruleIds) {
-      const rule = RULE_CATALOG[r];
-      if (rule && rule.platform !== platform) {
-        throw new Error(`invalid audit rule id "${r}" (${platform} ${id}): this rule runs on ${rule.platform}`);
-      }
-      // A reclassified id was a gating error when the evidence was written.
-      if (Object.hasOwn(RECLASSIFIED, r)) continue;
-      if (rule?.severity === "warn") {
-        throw new Error(
-          `invalid audit rule id "${r}" (${platform} ${id}): this rule is a report-only warning; ` +
-            "baselines and gates count errors only",
-        );
-      }
-      if (!RULES[r]) {
-        throw new Error(
-          `unknown audit rule id "${r}" (${platform} ${id}): add it, with its criteria, ` +
-            "to src/rules/catalog.mjs",
-        );
-      }
-    }
+    validateGatingRuleIds(s.ruleIds, { platform, field: `${platform} ${id}` });
   }
 }
 
@@ -681,11 +661,13 @@ function automatedFinding(num, audits) {
   const applicable = audits.filter(({ platform }) => platforms.has(platform));
   const unsupported = audits.filter(({ platform }) => !platforms.has(platform));
   const unchecked = (s) => (s.uncheckedCriteria ?? []).includes(num);
+  const hasFailure = (s) => (s.ruleIds ?? []).some((r) => auto.rules.includes(r));
   const completed = selectScreens(applicable, (s) => s.errors !== null && !unchecked(s));
+  const evaluated = selectScreens(applicable, (s) => s.errors !== null && (!unchecked(s) || hasFailure(s)));
   const stale = selectScreens(applicable, (s) => s.errors !== null && unchecked(s));
   const missing = selectScreens(applicable, (s) => s.errors === null || unchecked(s));
   const noTree = selectScreens(applicable, (s) => s.errors === null);
-  const failures = findFailures(auto.rules, completed);
+  const failures = findFailures(auto.rules, evaluated);
   const checked = screenCoverage(completed);
 
   let status;
@@ -693,15 +675,15 @@ function automatedFinding(num, audits) {
   if (applicable.length === 0) {
     status = "untested";
     result = "No completed tree checks for this criterion";
+  } else if (failures.length > 0) {
+    // A known failure stands even when other screens (or other rules on the
+    // same screen) are incomplete or stale. An accepted failure of any kind is
+    // still a failure; its reason is in the finding's issues.
+    status = "failing";
+    result = `The automated tree checks found violations on ${failures.length} of ${screenCoverage(evaluated)}`;
   } else if (completed.length === 0) {
     status = "incomplete";
     result = "No completed tree checks for this criterion";
-  } else if (failures.length > 0) {
-    // A known failure stands even when other screens are incomplete. An
-    // accepted failure of any kind is still a failure; its reason is in
-    // the finding's issues.
-    status = "failing";
-    result = `The automated tree checks found violations on ${failures.length} of ${checked}`;
   } else {
     // A platform with no rules for this criterion is part of the same
     // software component, so a clean result elsewhere cannot support it.

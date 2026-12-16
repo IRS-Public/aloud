@@ -18,10 +18,13 @@ import {
   CRITERIA,
   RECLASSIFIED,
   RULES,
+  checkUncheckedRuleConflict,
   rulesForCriterion,
   ruleSpec,
   reclassifiedCriteria,
   splitReclassified,
+  validateFindingRule,
+  validateGatingRuleIds,
 } from "../src/rules/catalog.mjs";
 import { AUTOMATED_CRITERIA, CATALOG_ID } from "../src/report/openacr.mjs";
 import { ATF_CHECKS } from "../src/android/atf-evidence.mjs";
@@ -236,5 +239,38 @@ describe("reclassifiedCriteria", () => {
     assert.deepEqual(reclassifiedCriteria("Android"), ["2.5.8"]);
     assert.deepEqual(reclassifiedCriteria("iOS"), ["2.5.8"]);
     assert.deepEqual(reclassifiedCriteria(), ["2.5.8"]);
+  });
+});
+
+describe("catalog rule validators", () => {
+  it("validateFindingRule accepts catalog severities and legacy reclassified errors, and rejects mismatches", () => {
+    assert.equal(validateFindingRule("native-interactive-unlabeled", "error"), "Android");
+    assert.equal(validateFindingRule("native-duplicate-speakable", "warn"), "Android");
+    assert.equal(validateFindingRule("native-touch-target-small", "warn"), "Android");
+    assert.equal(validateFindingRule("native-touch-target-small", "error"), "Android");
+    assert.equal(validateFindingRule("ios-image-unlabeled", "error", { platform: "iOS" }), "iOS");
+
+    assert.throws(() => validateFindingRule("native-interactive-unlabeled", "warn"), /catalog classifies this rule as an error/);
+    assert.throws(() => validateFindingRule("native-duplicate-speakable", "error"), /report-only warning/);
+    assert.throws(() => validateFindingRule("constructor", "error"), /unknown rule id/);
+    assert.throws(() => validateFindingRule("ios-image-unlabeled", "error", { platform: "Android" }), /runs on iOS, not Android/);
+  });
+
+  it("validateGatingRuleIds enforces catalog membership, platform agreement, and reclassification consistency", () => {
+    assert.equal(validateGatingRuleIds([]), null);
+    assert.equal(validateGatingRuleIds(["native-interactive-unlabeled", "native-target-size-minimum"]), "Android");
+    assert.equal(validateGatingRuleIds(["ios-touch-target-small"]), "iOS");
+
+    assert.throws(() => validateGatingRuleIds(["made-up-rule"]), /unknown audit rule id/);
+    assert.throws(() => validateGatingRuleIds(["toString"]), /unknown audit rule id/);
+    assert.throws(() => validateGatingRuleIds(["native-duplicate-speakable"]), /report-only warning/);
+    assert.throws(() => validateGatingRuleIds(["native-interactive-unlabeled", "ios-interactive-unlabeled"]), /runs on iOS, not Android/);
+    assert.throws(() => validateGatingRuleIds(["native-touch-target-small", "native-target-size-minimum"]), /cannot appear alongside its successor/);
+  });
+
+  it("checkUncheckedRuleConflict rejects a successor rule paired with its criterion in uncheckedCriteria", () => {
+    assert.doesNotThrow(() => checkUncheckedRuleConflict(["2.5.8"], ["native-interactive-unlabeled"]));
+    assert.throws(() => checkUncheckedRuleConflict(["2.5.8"], ["native-target-size-minimum"]), /native-target-size-minimum.*2.5.8/);
+    assert.throws(() => checkUncheckedRuleConflict(["2.5.8"], ["ios-target-size-minimum"]), /ios-target-size-minimum.*2.5.8/);
   });
 });

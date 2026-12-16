@@ -1,5 +1,11 @@
 import { validateScreenId } from "../screen-id.mjs";
-import { RECLASSIFIED, RULES, splitReclassified } from "../rules/catalog.mjs";
+import {
+  RECLASSIFIED,
+  RULES,
+  splitReclassified,
+  validateFindingRule,
+  validateGatingRuleIds,
+} from "../rules/catalog.mjs";
 import { keepAccepted, validateAccepted } from "./accepted.mjs";
 import { validateProvenance, validateSummaryProvenance } from "../provenance.mjs";
 
@@ -7,7 +13,7 @@ const isRecord = (value) => value !== null && typeof value === "object" && !Arra
 const isRuleId = (value) => typeof value === "string" && value.trim().length > 0;
 
 // Validate persisted summaries without changing the walker's accepted values.
-export function validateGate(gate, field) {
+export function validateGate(gate, field, { platform } = {}) {
   if (!isRecord(gate)) throw new Error(`${field} must be an object`);
   if (!Number.isSafeInteger(gate.errors) || gate.errors < 0) {
     throw new Error(`${field}.errors must be a non-negative safe integer`);
@@ -19,6 +25,7 @@ export function validateGate(gate, field) {
   if ((gate.errors === 0) !== (gate.ruleIds.length === 0) || gate.ruleIds.length > gate.errors) {
     throw new Error(`${field}.ruleIds must agree with the error count`);
   }
+  validateGatingRuleIds(gate.ruleIds, { platform, field });
   return gate;
 }
 
@@ -36,14 +43,16 @@ export function validateGate(gate, field) {
 // An entry may also list the reasons its errors are accepted (see
 // src/report/accepted.mjs). Each must name one of the entry's rule ids as
 // written; a reason for a reclassified id leaves the entry along with it.
-export function readBaseline(baseline, field = "baseline") {
+export function readBaseline(baseline, field = "baseline", { platform } = {}) {
   if (!isRecord(baseline)) throw new Error(`${field} must be an object keyed by screen id`);
   const current = {};
   const migrated = [];
+  let inferred = platform ?? null;
   for (const [screen, gate] of Object.entries(baseline)) {
     validateScreenId(screen, `${field} screen id`);
     const context = `${field} screen "${screen}"`;
-    validateGate(gate, context);
+    validateGate(gate, context, { platform: inferred ?? undefined });
+    if (!inferred && gate.ruleIds.length) inferred = RULES[gate.ruleIds[0]].platform;
     if (gate.accepted !== undefined) validateAccepted(gate.accepted, gate.ruleIds, `${context}.accepted`);
     const { errors, ruleIds, retired } = splitReclassified(gate);
     const { accepted: written, ...rest } = gate;
@@ -51,12 +60,12 @@ export function readBaseline(baseline, field = "baseline") {
     current[screen] = { ...rest, errors, ruleIds, ...(kept.length ? { accepted: kept } : {}) };
     if (retired.length) migrated.push({ screen, retired, was: gate.errors, now: errors });
   }
-  return { baseline: current, migrated };
+  return { baseline: current, migrated, platform: inferred };
 }
 
 // The migrated baseline alone, for callers that need no note.
-export function validateBaseline(baseline, field = "baseline") {
-  return readBaseline(baseline, field).baseline;
+export function validateBaseline(baseline, field = "baseline", options = {}) {
+  return readBaseline(baseline, field, options).baseline;
 }
 
 // One line naming the screens readBaseline migrated and what each entry
@@ -72,19 +81,49 @@ export function migrationNote(migrated, field = "baseline", advice = "Run `aloud
     `the most the remaining rules could have had (${allowances}). ${advice}`;
 }
 
-export function validateTreeReport(report, field = "tree report") {
+export function validateTreeReport(report, field = "tree report", { platform } = {}) {
   if (!isRecord(report)) throw new Error(`${field} must be an object`);
   validateScreenId(report.screen, `${field}.screen`);
   const context = `${report.screen}: ${field}`;
-  const gate = validateGate(report.gate, `${report.screen}: no completed tree checks with invalid ${field}.gate`);
+  const gate = validateGate(
+    report.gate,
+    `${report.screen}: no completed tree checks with invalid ${field}.gate`,
+    { platform },
+  );
   if (!Array.isArray(report.violations)) throw new Error(`${context}.violations must be an array`);
+  let inferred = platform ?? (gate.ruleIds.length ? RULES[gate.ruleIds[0]].platform : null);
   const errors = [];
+  const severitiesByRule = new Map();
+  const retiredErrors = new Set();
   for (const [index, violation] of report.violations.entries()) {
     if (!isRecord(violation) || !isRuleId(violation.ruleId) ||
         !["error", "warn"].includes(violation.severity)) {
       throw new Error(`${context}.violations[${index}] needs a non-empty ruleId and severity error or warn`);
     }
-    if (violation.severity === "error") errors.push(violation);
+    const rulePlatform = validateFindingRule(violation.ruleId, violation.severity, {
+      platform: inferred ?? undefined,
+      field: `${context}.violations[${index}]`,
+    });
+    if (!inferred) inferred = rulePlatform;
+    if (!severitiesByRule.has(violation.ruleId)) severitiesByRule.set(violation.ruleId, new Set());
+    severitiesByRule.get(violation.ruleId).add(violation.severity);
+    if (violation.severity === "error") {
+      errors.push(violation);
+      if (Object.hasOwn(RECLASSIFIED, violation.ruleId)) retiredErrors.add(violation.ruleId);
+    }
+  }
+  for (const oldId of retiredErrors) {
+    if (severitiesByRule.get(oldId).size > 1) {
+      throw new Error(
+        `${context}: mixes legacy error and current warning severities for reclassified rule "${oldId}"`,
+      );
+    }
+    const { successor } = RECLASSIFIED[oldId];
+    if (severitiesByRule.has(successor)) {
+      throw new Error(
+        `${context}: cannot mix legacy reclassified error "${oldId}" with its successor "${successor}"`,
+      );
+    }
   }
   const ruleIds = new Set(errors.map((violation) => violation.ruleId));
   if (gate.errors !== errors.length || gate.ruleIds.length !== ruleIds.size ||
@@ -92,6 +131,15 @@ export function validateTreeReport(report, field = "tree report") {
     throw new Error(`${context}.gate does not match the error findings in violations`);
   }
   return report;
+}
+
+// The platform implied by one validated tree report, or null when the report
+// has no platform-specific evidence (e.g. a clean screen with no findings).
+export function treeReportPlatform(report) {
+  if (report.androidAtf !== undefined || report.treeSource === "accessibility-node-info") return "Android";
+  if (report.appleAudit !== undefined) return "iOS";
+  const first = report.violations?.[0]?.ruleId ?? report.gate?.ruleIds?.[0];
+  return first && Object.hasOwn(RULES, first) ? RULES[first].platform : null;
 }
 
 // A tree report written before a reclassification carries the retired ids
