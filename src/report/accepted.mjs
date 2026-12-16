@@ -23,7 +23,7 @@
 //
 // Pure functions only; malformed input throws.
 
-import { RULES } from "../rules/catalog.mjs";
+import { RECLASSIFIED, RULES } from "../rules/catalog.mjs";
 
 export const ACCEPTED_KINDS = Object.freeze(["product-bug", "platform-gap", "accepted-risk"]);
 export const MAX_ACCEPTED_SUMMARY_LENGTH = 140;
@@ -84,6 +84,11 @@ export function validateAcceptedEntry(entry, ruleIds, field) {
   }
   if (!Object.hasOwn(RULES, entry.ruleId)) {
     throw new Error(`${field}.ruleId "${entry.ruleId}" is not a rule in src/rules/catalog.mjs`);
+  }
+  if (RULES[entry.ruleId].severity === "warn" && !Object.hasOwn(RECLASSIFIED, entry.ruleId)) {
+    throw new Error(
+      `${field}.ruleId "${entry.ruleId}" is a report-only warning; only gating error rules can be accepted`,
+    );
   }
   if (!ruleIds.includes(entry.ruleId)) {
     throw new Error(`${field}.ruleId "${entry.ruleId}" is not one of this screen's baselined rule ids`);

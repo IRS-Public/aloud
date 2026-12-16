@@ -9,6 +9,18 @@ adopter's results are listed under "Behavior changes".
 
 ### Behavior changes
 
+- **Persisted tree reports and baselines are validated against the rule catalog.**
+  `aloud report` and `aloud baseline` previously checked only that a tree
+  report's error count matched its own findings, without consulting
+  `src/rules/catalog.mjs`. A catalog error downgraded to `warn` passed the
+  gate and wrote a zero-error baseline; unknown rules, report-only warnings,
+  cross-platform mixes, and legacy reclassified rules paired with their
+  successor also passed and could drop a 2.5.8 failure in `aloud openacr`.
+  Both commands now enforce catalog rule ids, severities, single-platform
+  consistency, and reclassification consistency across tree reports and
+  baselines, and `aloud openacr` rejects contradictory reclassified/unchecked
+  entries instead of dropping failures (#72).
+
 - **Two evidence files for one screen are an error.** `aloud report` and
   `aloud baseline` keyed each `*.tree.json` by its `screen` field and let
   the file that sorted last replace the earlier one, so a copied or renamed

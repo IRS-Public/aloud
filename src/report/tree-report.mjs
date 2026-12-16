@@ -15,15 +15,24 @@ import { runChecks as androidTreeChecks } from "../android/ui-tree.mjs";
 import { RECLASSIFIED } from "../rules/catalog.mjs";
 import { beforeReclassification, migrateTreeReport, validateTreeReport } from "./validation.mjs";
 
-export function readTreeReport(raw, file, { isIos }) {
-  const r = validateTreeReport(raw, file);
-  if (r.androidAtf === undefined && r.treeSource !== "accessibility-node-info") {
+export function readTreeReport(raw, file, { isIos = false, platform } = {}) {
+  const expectedPlatform = platform ?? (isIos ? "iOS" : undefined);
+  if (raw?.appleAudit !== undefined && expectedPlatform === "Android") {
+    throw new Error(`Apple audit evidence in ${file} belongs to iOS, not Android`);
+  }
+  const isAtf = raw?.androidAtf !== undefined || raw?.treeSource === "accessibility-node-info";
+  if (isAtf && (isIos || expectedPlatform === "iOS")) {
+    throw new Error(`invalid Android ATF source in ${file}`);
+  }
+  const effectivePlatform = expectedPlatform ?? (isAtf ? "Android" : raw?.appleAudit !== undefined ? "iOS" : undefined);
+  const r = validateTreeReport(raw, file, { platform: effectivePlatform });
+  if (!isAtf) {
     const migrated = migrateTreeReport(r);
     return migrated.uncheckedCriteria.length
       ? { ...migrated.report, uncheckedCriteria: migrated.uncheckedCriteria }
       : migrated.report;
   }
-  if (isIos || r.treeSource !== "accessibility-node-info" || r.androidAtf?.screen !== r.screen) {
+  if (r.treeSource !== "accessibility-node-info" || r.androidAtf?.screen !== r.screen) {
     throw new Error(`invalid Android ATF source in ${file}`);
   }
   const native = validateAtfEvidence(r.androidAtf);

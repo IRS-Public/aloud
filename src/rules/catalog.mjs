@@ -213,6 +213,87 @@ export function ruleSpec(ruleId, platform) {
   return rule;
 }
 
+// Validate one persisted finding's rule id and severity against the catalog.
+// Every finding must name a known rule and carry its catalog severity — except
+// a reclassified rule, which may still carry its pre-reclassification severity
+// in legacy persisted evidence. Returns the rule's platform.
+export function validateFindingRule(ruleId, severity, { platform, field = "finding" } = {}) {
+  if (!Object.hasOwn(RULES, ruleId)) {
+    throw new Error(`unknown rule id "${ruleId}" (${field}): add it, with its criteria, to src/rules/catalog.mjs`);
+  }
+  const rule = RULES[ruleId];
+  if (platform !== undefined && rule.platform !== platform) {
+    throw new Error(`invalid rule id "${ruleId}" (${field}): this rule runs on ${rule.platform}, not ${platform}`);
+  }
+  const allowed = Object.hasOwn(RECLASSIFIED, ruleId)
+    ? [rule.severity, RECLASSIFIED[ruleId].was.severity]
+    : [rule.severity];
+  if (!allowed.includes(severity)) {
+    if (rule.severity === "error") {
+      throw new Error(
+        `invalid severity for "${ruleId}" (${field}): catalog classifies this rule as an error, not "${severity}"`,
+      );
+    }
+    throw new Error(
+      `invalid severity for "${ruleId}" (${field}): this rule is a report-only warning in src/rules/catalog.mjs, not "${severity}"`,
+    );
+  }
+  return rule.platform;
+}
+
+// Validate a screen's gating rule ids (in a tree gate, baseline entry, or
+// OpenACR summary) against the catalog. Refuses unknown ids, report-only
+// warning rules, cross-platform mixes, and a reclassified id alongside its
+// successor. Returns the inferred platform ("Android" | "iOS"), or null when
+// ruleIds is empty.
+export function validateGatingRuleIds(ruleIds, { platform, field = "gate" } = {}) {
+  let seenPlatform = platform ?? null;
+  for (const id of ruleIds) {
+    const rule = Object.hasOwn(RULES, id) ? RULES[id] : undefined;
+    if (!rule) {
+      throw new Error(
+        `unknown audit rule id "${id}" (${field}): add it, with its criteria, to src/rules/catalog.mjs`,
+      );
+    }
+    if (seenPlatform && rule.platform !== seenPlatform) {
+      throw new Error(
+        `invalid audit rule id "${id}" (${field}): this rule runs on ${rule.platform}, not ${seenPlatform}`,
+      );
+    }
+    seenPlatform = rule.platform;
+    if (Object.hasOwn(RECLASSIFIED, id) && RECLASSIFIED[id].was.severity === "error") continue;
+    if (rule.severity === "warn") {
+      throw new Error(
+        `invalid audit rule id "${id}" (${field}): this rule is a report-only warning; baselines and gates count errors only`,
+      );
+    }
+  }
+  for (const id of ruleIds) {
+    if (!Object.hasOwn(RECLASSIFIED, id)) continue;
+    const { successor } = RECLASSIFIED[id];
+    if (ruleIds.includes(successor)) {
+      throw new Error(
+        `contradictory rule ids (${field}): "${id}" predates the reclassification and cannot appear alongside its successor "${successor}"`,
+      );
+    }
+  }
+  return ruleIds.length ? seenPlatform : null;
+}
+
+// Refuse a screen that marks a reclassified criterion unchecked while also
+// failing the successor rule that now checks that criterion.
+export function checkUncheckedRuleConflict(uncheckedCriteria, ruleIds, { field = "screen" } = {}) {
+  for (const { was, successor } of Object.values(RECLASSIFIED)) {
+    if (!ruleIds.includes(successor)) continue;
+    const overlap = was.criteria.filter((num) => uncheckedCriteria.includes(num));
+    if (overlap.length) {
+      throw new Error(
+        `invalid audit (${field}): lists ${successor} alongside uncheckedCriteria ${overlap.join(", ")}`,
+      );
+    }
+  }
+}
+
 // Split a gate-shaped entry ({ errors, ruleIds }, as baselines and
 // summaries store it) written before a reclassification. Reclassified ids
 // leave the error list. The old count does not say how many errors each

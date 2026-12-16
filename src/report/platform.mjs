@@ -16,16 +16,33 @@
 import { basename, resolve } from "node:path";
 import { isWebReport } from "../web/evidence.mjs";
 
-// Name-only check (no filesystem access), for callers that already know the
-// dir is not web evidence.
-export function isIosReportDir(dir) {
+// Which platform each persisted transcript source belongs to.
+export const TRANSCRIPT_SOURCE_PLATFORMS = Object.freeze({
+  talkback: "Android",
+  "talkback-focus": "Android",
+  "computed-voiceover": "iOS",
+  voiceover: "iOS",
+});
+
+// Platform named explicitly by the report dir: "ios" / "*-ios" -> "iOS",
+// "android" / "*-android" -> "Android", or null for neutral names (such as
+// "run" or "app_ios" with an explicit --baseline).
+export function explicitNativePlatform(dir) {
   if (typeof dir !== "string" || dir.trim() === "") {
     throw new Error(`report dir must be a non-empty path, got ${JSON.stringify(dir)}`);
   }
   // Resolve first so "." and "out/ios/." name the real dir. Strip trailing
   // "\" too, for Windows paths passed on a POSIX host.
   const name = basename(resolve(dir.replace(/[\\/]+$/, "") || "/"));
-  return name === "ios" || name.endsWith("-ios");
+  if (name === "ios" || name.endsWith("-ios")) return "iOS";
+  if (name === "android" || name.endsWith("-android")) return "Android";
+  return null;
+}
+
+// Name-only check (no filesystem access), for callers that already know the
+// dir is not web evidence.
+export function isIosReportDir(dir) {
+  return explicitNativePlatform(dir) === "iOS";
 }
 
 export function platformForReportDir(dir) {
