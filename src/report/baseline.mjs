@@ -39,7 +39,7 @@ import { parseAcceptFlags } from "./accepted.mjs";
 import { mergeBaseline } from "./baseline-merge.mjs";
 import { configBaselineFor, platformForReportDir } from "./platform.mjs";
 import { readTreeReport } from "./tree-report.mjs";
-import { migrationNote, readEvidenceProvenance } from "./validation.mjs";
+import { claimScreen, migrationNote, readEvidenceProvenance } from "./validation.mjs";
 import { combineProvenance } from "../provenance.mjs";
 
 const USAGE =
@@ -120,6 +120,8 @@ const files = readdirSync(reportDir)
 
 // Each tree report's provenance, checked for one run after the loop.
 const sources = [];
+// Which file spoke for each screen (see claimScreen).
+const treeFiles = new Map();
 for (const file of files) {
   // The same reading `aloud report` uses: ATF reports are recomputed from
   // their native evidence, so their gate is the current one.
@@ -134,6 +136,12 @@ for (const file of files) {
       `${report.screen}: ${file} predates the current target-size rules, so WCAG ` +
         `${report.uncheckedCriteria.join(", ")} was not checked — re-run the tree pass before accepting a baseline.`,
     );
+    process.exit(1);
+  }
+  try {
+    claimScreen(treeFiles, report.screen, file, "tree report");
+  } catch (error) {
+    console.error(`aloud baseline: ${error.message}`);
     process.exit(1);
   }
   gates[report.screen] = report.gate;

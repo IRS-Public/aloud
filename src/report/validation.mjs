@@ -158,3 +158,22 @@ export function readSummaryProvenance(summary, field = "summary") {
   if (!isRecord(summary) || summary.provenance === undefined) return undefined;
   return validateSummaryProvenance(summary.provenance, `${field} provenance`);
 }
+
+// A report dir holds one tree report and one transcript per screen: the
+// walkers write `<screen>.tree.json` and `<screen>.transcript.json`. A
+// second file naming the same screen (a copied or renamed report, or two
+// report dirs merged into one) would otherwise replace the first, so
+// whichever file sorts last would decide the gate and the baseline.
+// `claims` is one Map per kind of file; a repeated screen throws, naming
+// both files. A tree report and a transcript for one screen are different
+// kinds, and still combine.
+export function claimScreen(claims, screen, file, kind) {
+  const earlier = claims.get(screen);
+  if (earlier !== undefined) {
+    throw new Error(
+      `${earlier} and ${file} are both a ${kind} for screen "${screen}" — ` +
+        "a report dir holds one per screen; remove the file that does not belong to this run",
+    );
+  }
+  claims.set(screen, file);
+}

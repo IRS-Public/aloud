@@ -9,6 +9,14 @@ adopter's results are listed under "Behavior changes".
 
 ### Behavior changes
 
+- **Two evidence files for one screen are an error.** `aloud report` and
+  `aloud baseline` keyed each `*.tree.json` by its `screen` field and let
+  the file that sorted last replace the earlier one, so a copied or renamed
+  report, or two report dirs merged into one, could hide a failing report
+  behind a clean one. Both commands now fail and name the two files and the
+  screen, and `aloud baseline` writes nothing. `aloud report` does the same
+  for two `*.transcript.json` files. A tree report and a transcript for one
+  screen still combine, under any file names (#69).
 - **The mouse pointer no longer follows VoiceOver's cursor.** Guidepup's
   VoiceOver preferences make the pointer follow the cursor, where Apple's
   default ignores it, so a web page under test received mouse events that
