@@ -280,3 +280,56 @@ describe("evidence from before the target-size reclassification", () => {
     assert.deepEqual(summary.screens.home.uncheckedCriteria, ["2.5.8"]);
   });
 });
+
+describe("one evidence file per screen", () => {
+  const failing = tree();
+  const passing = tree({ violations: [], gate: clean });
+  const transcript = (lines) => ({ screen: "home", transcript: lines });
+
+  // File order must not decide the outcome: 0.tree.json sorts first.
+  for (const [order, reports] of [["first", [failing, passing]], ["last", [passing, failing]]]) {
+    it(`rejects two tree reports for one screen with the failing file sorted ${order}`, (t) => {
+      const f = fixture(t, { reports, baseline: { home: clean } });
+      rejectsWithoutBaselineWrite(f);
+      for (const command of ["report", "baseline"]) {
+        assert.match(
+          f.run(command).stderr,
+          /0\.tree\.json and 1\.tree\.json are both a tree report for screen "home"/,
+        );
+      }
+    });
+  }
+
+  it("writes no baseline when two tree reports name one screen", (t) => {
+    const f = fixture(t, { reports: [failing, passing], baseline: undefined });
+    const result = f.run("baseline");
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.equal(f.readBaseline(), null);
+  });
+
+  it("rejects two transcripts for one screen", (t) => {
+    const f = fixture(t, { reports: [passing], baseline: { home: clean } });
+    writeFileSync(join(f.out, "home.transcript.json"), JSON.stringify(transcript(["Home, heading"])));
+    writeFileSync(join(f.out, "home-old.transcript.json"), JSON.stringify(transcript(["Old home, heading"])));
+    const result = f.run("report");
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.doesNotMatch(result.stdout, /508 gate passed/);
+    assert.match(
+      result.stderr,
+      /home-old\.transcript\.json and home\.transcript\.json are both a transcript for screen "home"/,
+    );
+  });
+
+  it("still combines a tree report and a transcript for one screen under any file names", (t) => {
+    const f = fixture(t, { reports: [passing], baseline: { home: clean } });
+    writeFileSync(join(f.out, "renamed.transcript.json"), JSON.stringify(transcript(["Home, heading"])));
+    const result = f.run("report");
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /508 gate passed/);
+    const summary = JSON.parse(readFileSync(join(f.out, "summary.json"), "utf8"));
+    assert.deepEqual(Object.keys(summary.screens), ["home"]);
+    const accepted = f.run("baseline");
+    assert.equal(accepted.status, 0, accepted.stdout + accepted.stderr);
+    assert.deepEqual(JSON.parse(f.readBaseline()), { home: clean });
+  });
+});

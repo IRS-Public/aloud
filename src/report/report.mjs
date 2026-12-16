@@ -30,7 +30,7 @@ import { cliArgs } from "../cli-args.mjs";
 import { configBaselineFor, platformForReportDir } from "./platform.mjs";
 import { readTreeReport } from "./tree-report.mjs";
 import { keepAccepted } from "./accepted.mjs";
-import { migrationNote, readBaseline, readEvidenceProvenance } from "./validation.mjs";
+import { claimScreen, migrationNote, readBaseline, readEvidenceProvenance } from "./validation.mjs";
 import { combineProvenance } from "../provenance.mjs";
 import { validateScreenId } from "../screen-id.mjs";
 
@@ -108,6 +108,9 @@ const read = (f) => JSON.parse(readFileSync(join(OUT, f), "utf8"));
 const screens = {};
 // Each evidence file's provenance, for the summary (see combineProvenance).
 const sources = [];
+// Which file spoke for each screen, per kind of file (see claimScreen).
+const treeFiles = new Map();
+const transcriptFiles = new Map();
 for (const f of readdirSync(OUT).sort()) {
   if (f.endsWith(".tree.json")) {
     // ATF reports are recomputed from their native evidence; older
@@ -116,10 +119,12 @@ for (const f of readdirSync(OUT).sort()) {
     const raw = read(f);
     sources.push({ file: f, provenance: readEvidenceProvenance(raw, f) });
     const r = readTreeReport(raw, f, { isIos });
+    claimScreen(treeFiles, r.screen, f, "tree report");
     screens[r.screen] = { ...screens[r.screen], ...r };
   } else if (f.endsWith(".transcript.json")) {
     const r = read(f);
     sources.push({ file: f, provenance: readEvidenceProvenance(r, f) });
+    claimScreen(transcriptFiles, r.screen, f, "transcript");
     if (r.source === "voiceover" || r.voiceOver !== undefined) {
       if (r.source !== "voiceover" || !r.voiceOver || r.voiceOver.screen !== r.screen) {
         throw new Error(`invalid real VoiceOver evidence in ${f}`);
