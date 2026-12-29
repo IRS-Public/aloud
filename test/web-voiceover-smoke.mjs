@@ -34,6 +34,20 @@ const screens = [
     { action: "click", selector: "#update" },
     { action: "press", key: "Enter", expect: { speechIncludes: "Your account has no new changes" } },
   ] },
+  // A live region filled after it goes live is announced. The old toast
+  // (made live with its text already inside) has no assertion: silence is not
+  // evidence, and its speech is kept for comparison.
+  { id: "toast-new", url, steps: [
+    { action: "click", selector: "#toast-start" },
+    { action: "press", key: "Tab", expect: { focused: "#toast-old" } },
+    { action: "press", key: "Tab", expect: { focused: "#toast-new" } },
+    { action: "press", key: "Enter", listenMs: 3000, expect: { speechIncludes: "New toast: email confirmed" } },
+  ] },
+  { id: "toast-old", url, steps: [
+    { action: "click", selector: "#toast-start" },
+    { action: "press", key: "Tab", expect: { focused: "#toast-old" } },
+    { action: "press", key: "Enter", listenMs: 3000 },
+  ] },
   { id: "repeated-long", url, steps: [
     { action: "click", selector: "#repeat-one" },
     { action: "press", key: "Tab", expect: { focused: "#repeat-two", speechIncludes: "Repeat" } },

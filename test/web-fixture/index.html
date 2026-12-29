@@ -8,6 +8,7 @@
 <button id="update">Check status</button><p id="status" role="status"></p>
 <button id="unnamed" type="button"></button>
 <button id="repeat-one">Repeat</button><button id="repeat-two">Repeat</button>
+<label for="toast-start">Toast trigger</label><input id="toast-start"><button id="toast-old" type="button">Confirm, region made live with its text</button><button id="toast-new" type="button">Confirm, text added to a live region</button>
 <button id="long">This deliberately long accessible name must remain complete beyond sixty four characters including this final verification phrase</button>
 </main><script>
 const email=document.querySelector('#email'),error=document.querySelector('#error'),dialog=document.querySelector('dialog');
@@ -15,4 +16,10 @@ document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();
 document.querySelector('#open').addEventListener('click',()=>dialog.showModal());
 document.querySelector('#close').addEventListener('click',()=>dialog.close());
 document.querySelector('#update').addEventListener('click',()=>{const s=document.querySelector('#status');s.textContent=s.textContent==='Your account is up to date'?'Your account has no new changes':'Your account is up to date'});
+// Two toasts, as in Login.gov's NDS toast before and after its fix. The old
+// one gains role=status after its text is already inside; the new one is live
+// and empty first, and its text arrives when it opens.
+const toast=(text,live)=>{const t=document.createElement('div');t.className='toast';const a=document.createElement('div');a.innerHTML='<p>'+text+'</p>';t.append(a);document.body.append(t);const message=document.createDocumentFragment();if(live){message.append(...a.childNodes);a.setAttribute('role','status');a.setAttribute('aria-live','polite')}setTimeout(()=>requestAnimationFrame(()=>{if(live)a.append(message);else{a.setAttribute('role','status');a.setAttribute('aria-live','polite')}}),500)};
+document.querySelector('#toast-old').addEventListener('click',()=>toast('Old toast: email confirmed',false));
+document.querySelector('#toast-new').addEventListener('click',()=>toast('New toast: email confirmed',true));
 </script></body></html>
