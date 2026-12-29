@@ -8,8 +8,8 @@
 <button id="update">Check status</button><p id="status" role="status"></p>
 <button id="unnamed" type="button"></button>
 <button id="repeat-one">Repeat</button><button id="repeat-two">Repeat</button>
-<label for="toast-start">Toast trigger</label><input id="toast-start"><button id="toast-old" type="button">Confirm, region made live with its text</button><button id="toast-new" type="button">Confirm, text added to a live region</button>
 <button id="long">This deliberately long accessible name must remain complete beyond sixty four characters including this final verification phrase</button>
+<label for="toast-start">Toast trigger</label><input id="toast-start"><button id="toast-old" type="button">Confirm, region made live with its text</button><button id="toast-new" type="button">Confirm, text added to a live region</button>
 </main><script>
 const email=document.querySelector('#email'),error=document.querySelector('#error'),dialog=document.querySelector('dialog');
 document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();if(!email.value){error.textContent='Enter an email address';email.setAttribute('aria-invalid','true');email.focus()}else{error.textContent='Email saved';email.removeAttribute('aria-invalid')}});
