@@ -5,6 +5,7 @@ import { validateScreenId } from "../screen-id.mjs";
 import { SNAPSHOT_SOURCES, SPEECH_SOURCES, WEB_READERS, capturesSpeech, validateStep, webUrl } from "./config.mjs";
 import { safariKey } from "./voiceover.mjs";
 import { validateProvenance } from "../provenance.mjs";
+import { paintSettleProblem } from "./settle.mjs";
 
 export const hash = (value) => createHash("sha256").update(value).digest("hex");
 const object = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -40,6 +41,10 @@ export function validateWebCapture(capture, run, screen) {
   const reader = run.environment.screenReader;
   require(Object.hasOwn(SPEECH_SOURCES, reader), "screen reader");
   const browser = WEB_READERS[reader];
+  if (Object.hasOwn(capture, "paintSettle")) {
+    const problem = paintSettleProblem(capture.paintSettle);
+    require(!problem, problem);
+  }
   require(typeof capture.ariaSnapshot === "string" && capture.ariaSnapshot.trim() && capture.snapshotSource === SNAPSHOT_SOURCES[browser], "structural snapshot");
   require(capture.speechSource === SPEECH_SOURCES[reader], "speech source");
   require(Array.isArray(capture.steps) && capture.steps.length === screen.steps.length, "missing steps");
