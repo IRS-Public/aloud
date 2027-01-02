@@ -9,13 +9,15 @@ import { resolve, join } from "node:path";
 import { loadConfig } from "../src/config.mjs";
 import { captureWeb } from "../src/web/run.mjs";
 import { readWebReport } from "../src/web/evidence.mjs";
+import { typingScreens } from "./web-fixture/typing.mjs";
 import { assertNativeDesktop } from "../src/web/voiceover.mjs";
 
 assertNativeDesktop();
 const root = resolve("aloud-report", "web-voiceover-smoke");
 mkdirSync(root, { recursive: true });
 const html = readFileSync(new URL("./web-fixture/index.html", import.meta.url));
-const server = createServer((_req, res) => { res.setHeader("Content-Type", "text/html"); res.end(html); });
+const typing = readFileSync(new URL("./web-fixture/typing.html", import.meta.url));
+const server = createServer((req, res) => { res.setHeader("Content-Type", "text/html"); res.end(req.url === "/typing" ? typing : html); });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const url = `http://127.0.0.1:${server.address().port}/`;
 // The NVDA fixture scenarios, with VoiceOver's cursor commands added. Safari
@@ -59,6 +61,7 @@ const screens = [
     { action: "voiceover", command: "nextHeading", expect: { speechIncludes: "Account settings" } },
     { action: "voiceover", command: "next" },
   ] },
+  ...typingScreens(`${url}typing`),
 ];
 const path = join(root, "screens.json");
 writeFileSync(path, JSON.stringify([{ id: "voiceover", screens }]));
