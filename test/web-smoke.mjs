@@ -8,6 +8,8 @@ import { join, dirname } from "node:path";
 import { test } from "node:test";
 import { readWebReport } from "../src/web/evidence.mjs";
 import { load } from "js-yaml";
+import { chromium } from "playwright";
+import { TYPING_FIELDS, TYPING_KEYS } from "./web-fixture/typing.mjs";
 
 const cli = (...args) => new Promise((resolveResult, reject) => {
   const child = spawn(process.execPath, ["bin/aloud.mjs", ...args], { stdio: ["ignore", "pipe", "pipe"] });
@@ -111,5 +113,22 @@ test("Chromium CLI captures forms and dialogs, regenerates evidence, and refuses
   } finally {
     await new Promise((resolve) => server.close(resolve));
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// What is left in each field after the keys that the NVDA and VoiceOver runs
+// also press.
+test("a field that rewrites its value on every key turns a changed day into another date", { timeout: 60000 }, async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.goto(new URL("./web-fixture/typing.html", import.meta.url).href);
+    for (const { start, field, value } of TYPING_FIELDS) {
+      await page.locator(start).focus();
+      for (const key of TYPING_KEYS) await page.keyboard.press(key);
+      assert.equal(await page.locator(field).inputValue(), value, field);
+    }
+  } finally {
+    await browser.close();
   }
 });

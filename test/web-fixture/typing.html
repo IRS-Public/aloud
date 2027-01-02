@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Aloud typing fixture</title>
+<style>body{font:18px/1.5 system-ui;background:#fff;color:#111;padding:2rem}button,input{font:inherit;padding:.8rem;margin:.3rem}:focus-visible{outline:3px solid #174acb}</style>
+</head><body><main><h1>Birth date</h1>
+<button id="start-typing" type="button">Date that is rewritten on every key</button>
+<label for="rewrites-while-typing">Date of birth</label><input id="rewrites-while-typing" inputmode="numeric" value="04 / 28 / 1979">
+<button id="start-leaving" type="button">Date that is rewritten when you leave</button>
+<label for="rewrites-on-leaving">Date of birth</label><input id="rewrites-on-leaving" inputmode="numeric" value="04 / 28 / 1979">
+<button id="end" type="button">Continue</button>
+</main><script>
+// Writes the digits back as MM / DD / YYYY. Setting the value moves the
+// caret to the end, so a key pressed in the middle of the date lands at the
+// end of it. This is a small version of the problem, not any site's code.
+const rewrite=({target})=>{const d=target.value.replace(/\D/g,'').slice(0,8),v=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join(' / ');if(v!==target.value)target.value=v};
+document.querySelector('#rewrites-while-typing').addEventListener('input',rewrite);
+document.querySelector('#rewrites-on-leaving').addEventListener('blur',rewrite);
+</script></body></html>

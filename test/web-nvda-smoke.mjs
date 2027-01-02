@@ -7,12 +7,14 @@ import { resolve, join } from "node:path";
 import { loadConfig } from "../src/config.mjs";
 import { captureWeb } from "../src/web/run.mjs";
 import { readWebReport } from "../src/web/evidence.mjs";
+import { typingScreens } from "./web-fixture/typing.mjs";
 
 assert.equal(process.platform, "win32", "NVDA smoke requires a dedicated Windows desktop");
 const root = resolve("aloud-report", "web-nvda-smoke");
 mkdirSync(root, { recursive: true });
 const html = readFileSync(new URL("./web-fixture/index.html", import.meta.url));
-const server = createServer((_req, res) => { res.setHeader("Content-Type", "text/html"); res.end(html); });
+const typing = readFileSync(new URL("./web-fixture/typing.html", import.meta.url));
+const server = createServer((req, res) => { res.setHeader("Content-Type", "text/html"); res.end(req.url === "/typing" ? typing : html); });
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const url = `http://127.0.0.1:${server.address().port}/`;
 const screens = [
@@ -36,6 +38,7 @@ const screens = [
     { action: "press", key: "Tab", expect: { focused: "#repeat-two", speechIncludes: "Repeat" } },
     { action: "press", key: "Tab", expect: { focused: "#long", speechIncludes: "including this final verification phrase" } },
   ] },
+  ...typingScreens(`${url}typing`),
 ];
 const path = join(root, "screens.json");
 writeFileSync(path, JSON.stringify([{ id: "nvda", screens }]));
@@ -43,9 +46,9 @@ try {
   const cfg = loadConfig(undefined, { out: root, web: { screenReader: "nvda", screens: path, timeoutMs: 30000 } });
   const report = await captureWeb(cfg);
   const evidence = readWebReport(report);
-  assert.equal(Object.keys(evidence.screens).length, 4);
+  assert.equal(Object.keys(evidence.screens).length, screens.length);
   assert.ok(evidence.screens["repeated-long"].steps.at(-1).speech.join(" ").length > 64);
   const repeat = await captureWeb(cfg);
-  assert.equal(Object.keys(readWebReport(repeat).screens).length, 4);
+  assert.equal(Object.keys(readWebReport(repeat).screens).length, screens.length);
   console.log("NVDA fixtures completed twice; review retained command logs before promoting support.");
 } finally { await new Promise((resolve) => server.close(resolve)); }

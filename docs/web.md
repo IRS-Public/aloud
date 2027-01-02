@@ -508,6 +508,40 @@ assertion results, raw axe structure, and artifact hashes. Missing, failed,
 changed, or interrupted evidence cannot be promoted through a summary file.
 `aloud report --gate` and `aloud baseline` reject web evidence.
 
+## Fields that rewrite what you type
+
+Some fields put a date or a phone number in its format while someone is still
+typing. The screen reader still reads each typed key correctly, so nothing in
+the speech shows that the value has changed somewhere else.
+
+`test/web-fixture/typing.html` has two date fields and
+`test/web-fixture/typing.mjs` has the keys: someone changes only the day of
+`04 / 28 / 1979`, from 28 to 15, then leaves the field and comes back.
+
+| Field | What is left in it |
+|---|---|
+| Rewrites its value on every key | `04 / 21 / 9715` |
+| Rewrites its value when you leave | `04 / 15 / 1979` |
+
+So when you test such a field, change something in the middle, and check the
+value as well as the speech. In a manifest, leave the field and come back with
+`Shift+Tab`, because both screen readers then read the whole value.
+
+The pattern comes from a real field. In
+[GSA-TTS/identity-idp#14238](https://github.com/GSA-TTS/identity-idp/pull/14238),
+the old date field turned the same change into `04 / 19 / 7915`. On 2027-01-02
+its old and new versions were typed into with NVDA 2026.2 in Chromium 153 and
+with VoiceOver in Safari 27.2 on macOS 15
+([recorded run](https://github.com/slavingia/login-gov-sign-ins/actions/runs/53288948172)):
+
+- Neither screen reader repeated or dropped a typed digit, before or after the
+  change.
+- NVDA said only the key. VoiceOver also read the number it is part of: `8. 198`
+  before, and `8. 0428198` after, because the slashes now come later.
+- Neither said anything when the value was rewritten on leaving.
+
+VoiceOver on an iPhone and TalkBack were not tried.
+
 ## Validation and promotion
 
 ```sh
@@ -517,7 +551,7 @@ npm run test:web
 ```
 
 The real Chromium suite exercises validation errors, dialog focus return,
-live content, axe findings, empty pages, redirects, HTTP failures, failed
+live content, typing, axe findings, empty pages, redirects, HTTP failures, failed
 assertions, evidence regeneration, and conservative OpenACR output. The
 separate unit suite exercises malformed artifacts and command-log handling.
 
