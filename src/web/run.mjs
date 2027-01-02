@@ -14,6 +14,7 @@ import {
   assertNativeDesktop, safariKey, settleVoiceOver, startVoiceOver, stopVoiceOver, voiceOverCommand, voiceOverListen,
 } from "./voiceover.mjs";
 import { reportWeb } from "./report.mjs";
+import { settlePaint } from "./settle.mjs";
 import { collectProvenance, formatTools } from "../provenance.mjs";
 import { aloudOutputPaths } from "../config.mjs";
 
@@ -172,6 +173,9 @@ export async function captureWeb(cfg, { flow = [], screenId = "current", depende
         }
         capture.url = await page.url();
         if (capture.url !== screen.expectedUrl) throw new Error(`unexpected final URL: ${capture.url}; expected ${screen.expectedUrl}`);
+        // A transition still running reads as an in-between color, so axe
+        // and the screenshot wait for paint to settle (src/web/settle.mjs).
+        capture.paintSettle = await (dependencies.settlePaint ?? settlePaint)(page);
         capture.ariaSnapshot = await snapshot();
         capture.snapshotSource = snapshotSource;
         if (!capture.ariaSnapshot.trim()) throw new Error("no exposed page content was captured");

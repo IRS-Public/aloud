@@ -40,7 +40,13 @@ directory. Flows and screen IDs use the same format as mobile manifests.
 `--screen-id` names a single-URL capture, defaulting to `current`.
 
 Each screen specifies a URL, optional visible `ready` selector, and up to
-100 steps. Navigation requires a successful HTTP response. The final URL must
+100 steps. After the steps, and before the snapshot, axe and the screenshot,
+aloud waits for paint to settle: the document has loaded and no finite CSS
+animation or transition is running, for at most three seconds. axe reads
+computed colors, so a transition still running reports an in-between color
+and a contrast failure the page never has at rest. Infinite animations, such
+as spinners, are not waited for. Each capture records the result as
+`paintSettle` (`settled`, `waitedMs`, and on a timeout the last reading). Navigation requires a successful HTTP response. The final URL must
 match the screen URL, or its explicit `expectedUrl`. An unexpected login or
 error redirect fails capture. No site crawling or link following is inferred.
 

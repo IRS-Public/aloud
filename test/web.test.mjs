@@ -139,6 +139,7 @@ test("actual capture lifecycle retains failed pairing and cleanup instead of pro
     const { capture } = fixture();
     let reads = 0, browserClosed = false;
     const page = { goto: async () => ({ ok: () => true }), url: () => capture.url,
+      evaluate: async () => ({ loaded: true, running: 0 }),
       locator: () => ({ waitFor: async () => {}, ariaSnapshot: async () => ++reads > 1 && mode === "changed-page" ? "Changed" : capture.ariaSnapshot }),
       screenshot: async ({ path }) => writeFileSync(path, "fixture image") };
     const context = { setDefaultTimeout() {}, setDefaultNavigationTimeout() {}, newPage: async () => page,
